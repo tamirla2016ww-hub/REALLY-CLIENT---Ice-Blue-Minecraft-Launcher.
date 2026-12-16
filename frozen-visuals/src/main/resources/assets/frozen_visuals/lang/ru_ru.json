@@ -6,5 +6,6 @@
   "key.frozen_visuals.toggle_keystrokes": "Включить/выключить WASD HUD",
   "key.frozen_visuals.toggle_vitals": "Включить/выключить HP и броню",
   "key.frozen_visuals.toggle_coordinates": "Включить/выключить координаты",
-  "key.frozen_visuals.toggle_direction": "Включить/выключить направление взгляда"
+  "key.frozen_visuals.toggle_direction": "Включить/выключить направление взгляда",
+  "key.frozen_visuals.toggle_hunger": "Включить/выключить уровень сытости"
 }
