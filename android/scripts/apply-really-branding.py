@@ -245,11 +245,9 @@ installer.write_text(r"""package net.millida.launcher
 import android.content.Context
 import java.io.File
 import java.io.IOException
+import java.util.Properties
 
-/**
- * Installs or disables Frozen Visuals in the selected profile only.
- * A disabled mod is kept as .jar.disabled so the player can re-enable it.
- */
+/** Installs Frozen Visuals and exports launcher preferences to the Fabric profile. */
 object FrozenVisualsInstaller {
     private const val PREFS = "frozen_visuals"
     private const val MOD = "frozen-visuals.jar"
@@ -257,10 +255,9 @@ object FrozenVisualsInstaller {
 
     @Throws(IOException::class)
     fun sync(context: Context, profileDir: File) {
-        val enabled = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getBoolean("enabled", true)
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val mods = File(profileDir, "mods")
-        if (!enabled) {
+        if (!prefs.getBoolean("enabled", true)) {
             listOf(MOD, API).forEach { name ->
                 val active = File(mods, name)
                 if (active.isFile) {
@@ -282,18 +279,41 @@ object FrozenVisualsInstaller {
                 throw IOException("Cannot enable $disabled")
             }
         }
+        writeModConfig(profileDir, prefs)
     }
 
     private fun installAsset(context: Context, asset: String, target: File) {
-        if (target.isFile && target.length() > 0L) return
         val temporary = File(target.parentFile, target.name + ".part")
         context.assets.open(asset).use { input ->
             temporary.outputStream().use { output -> input.copyTo(output) }
+        }
+        if (target.exists() && !target.delete()) {
+            temporary.delete()
+            throw IOException("Cannot replace $target")
         }
         if (!temporary.renameTo(target)) {
             temporary.delete()
             throw IOException("Cannot install $target")
         }
+    }
+
+    private fun writeModConfig(profileDir: File, prefs: android.content.SharedPreferences) {
+        val configDir = File(profileDir, "config")
+        if (!configDir.isDirectory && !configDir.mkdirs()) throw IOException("Cannot create config folder")
+        val properties = Properties().apply {
+            setProperty("hud", "true")
+            setProperty("crosshair", prefs.getBoolean("crosshair", true).toString())
+            setProperty("cps", prefs.getBoolean("cps", true).toString())
+            setProperty("vitals", "true")
+            setProperty("keystrokes", prefs.getBoolean("keystrokes", true).toString())
+            setProperty("coordinates", prefs.getBoolean("coordinates", true).toString())
+            setProperty("direction", prefs.getBoolean("direction", true).toString())
+            setProperty("hunger", prefs.getBoolean("hunger", true).toString())
+            setProperty("saturation", prefs.getBoolean("saturation", true).toString())
+            setProperty("ping", prefs.getBoolean("ping", true).toString())
+            setProperty("effects", prefs.getBoolean("effects", true).toString())
+        }
+        File(configDir, "frozen_visuals.properties").writer().use { properties.store(it, "Frozen Visuals settings") }
     }
 }
 """, encoding="utf-8")
@@ -314,7 +334,7 @@ launch_source = launch_source.replace(
                     FrozenVisualsInstaller.sync(getApplication(), container.profiles.directory(profile))
                 }.onFailure {
                     GameSession.note(sessionLog, "Frozen Visuals не установлен: ${it.message}")
-                    throw IllegalStateException(tr("Не удалось подключить Frozen Visuals: {reason}", it.message ?: "ошибка"))
+                    throw IllegalStateException("Не удалось подключить Frozen Visuals: ${it.message ?: "ошибка"}")
                 }
             }
         }
