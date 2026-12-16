@@ -237,8 +237,8 @@ private fun ReallyVisualToggle(
 print("Added the FROZEN VISUALS preference panel to the More screen.")
 
 
-// Wire the bundled Fabric client mod into each selected Fabric profile.
-// The Android build workflow places both jars in app/src/main/assets.
+# Wire the bundled Fabric client mod into each selected Fabric profile.
+# The Android build workflow places both jars in app/src/main/assets.
 installer = project / "app/src/main/kotlin/net/millida/launcher/FrozenVisualsInstaller.kt"
 installer.write_text(r"""package net.millida.launcher
 
