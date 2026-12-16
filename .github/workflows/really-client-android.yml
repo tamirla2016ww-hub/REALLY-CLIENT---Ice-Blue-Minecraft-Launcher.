@@ -17,7 +17,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: millida/launcher-mobile
-          ref: main
+          ref: 3cf228ed8434c84b685d6cb8714be2fc39063758
           path: millida-source
       - name: Set up JDK 17
         uses: actions/setup-java@v4
