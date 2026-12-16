@@ -265,10 +265,13 @@ public final class FrozenVisuals implements ClientModInitializer {
         int x = 8;
         int y = 8;
         int height = 18 + (keystrokesEnabled ? 28 : 0) + (cpsEnabled ? 14 : 0) + (vitalsEnabled ? 14 : 0) + (coordinatesEnabled ? 14 : 0) + (directionEnabled ? 14 : 0) + (hungerEnabled ? 14 : 0) + (saturationEnabled ? 14 : 0) + (pingEnabled ? 14 : 0) + (effectsEnabled ? 14 : 0);
-        graphics.fill(x, y, x + 112, y + height, PANEL);
-        graphics.fill(x, y, x + 112, y + 2, ICE);
+        int panelWidth = Math.max(112, client.font.width("XYZ -1234567.8 / -1234567.8 / -1234567.8") + 14);
+        panelWidth = Math.min(panelWidth, Math.max(112, client.getWindow().getGuiScaledWidth() - 16));
+        graphics.fill(x, y, x + panelWidth, y + height, PANEL);
+        graphics.fill(x, y, x + panelWidth, y + 2, ICE);
         graphics.drawString(client.font, "FROZEN", x + 7, y + 6, ICE, true);
-        graphics.drawString(client.font, "FPS " + client.getFps(), x + 68, y + 6, 0xFFFFFFFF, true);
+        String fpsText = "FPS " + client.getFps();
+        graphics.drawString(client.font, fpsText, x + panelWidth - client.font.width(fpsText) - 7, y + 6, 0xFFFFFFFF, true);
 
         int nextY = y + 19;
         if (keystrokesEnabled) {
