@@ -68,3 +68,118 @@ if translations.is_dir():
             translation.write_text(updated, encoding="utf-8")
 
 print("Applied REALLY CLIENT branding to the app label, in-app wordmark, translations, application ID, Ice Blue accent, and launcher icon.")
+
+
+# Add the first native REALLY VISUALS panel to the launcher. These are saved
+# preferences for the upcoming in-game client module; they are not advertised
+# as active Minecraft effects until that module is integrated.
+more_screen = project / "app/src/main/kotlin/net/millida/launcher/ui/MoreScreen.kt"
+more_source = more_screen.read_text(encoding="utf-8")
+if "private fun ReallyVisualsSheet" not in more_source:
+    import_marker = "import androidx.compose.material3.Text\\n"
+    if import_marker not in more_source:
+        raise SystemExit("Could not locate MoreScreen Material3 imports")
+    more_source = more_source.replace(
+        import_marker,
+        import_marker + "import androidx.compose.material3.Switch\\n",
+        1,
+    )
+    state_marker = "    var newsOpen by remember { mutableStateOf(false) }\\n"
+    if state_marker not in more_source:
+        raise SystemExit("Could not locate MoreScreen state declarations")
+    more_source = more_source.replace(
+        state_marker,
+        state_marker + "    var visualsOpen by remember { mutableStateOf(false) }\\n"
+        + "    if (visualsOpen) ReallyVisualsSheet(onDismiss = { visualsOpen = false })\\n",
+        1,
+    )
+    tile_marker = '''        item(key = "more-premium") {
+            SlotTile(premiumEntry(), open, stepIn())
+        }
+'''
+    if tile_marker not in more_source:
+        raise SystemExit("Could not locate MoreScreen premium tile")
+    more_source = more_source.replace(
+        tile_marker,
+        '''        item(key = "more-visuals") {
+            MListRow(
+                title = "REALLY VISUALS",
+                subtitle = tr("PvP HUD и настройки визуального мода"),
+                icon = MIcons.settings,
+                onClick = { visualsOpen = true },
+                modifier = stepIn(),
+            )
+        }
+''' + tile_marker,
+        1,
+    )
+    sheet = r"""
+
+@Composable
+private fun ReallyVisualsSheet(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val prefs = remember(context) {
+        context.getSharedPreferences("really_visuals", android.content.Context.MODE_PRIVATE)
+    }
+    var crosshair by remember { mutableStateOf(prefs.getBoolean("crosshair", true)) }
+    var hitParticles by remember { mutableStateOf(prefs.getBoolean("hit_particles", true)) }
+    var jumpCircles by remember { mutableStateOf(prefs.getBoolean("jump_circles", false)) }
+    var keystrokes by remember { mutableStateOf(prefs.getBoolean("keystrokes", true)) }
+    var cps by remember { mutableStateOf(prefs.getBoolean("cps", true)) }
+    var fullBright by remember { mutableStateOf(prefs.getBoolean("full_bright", false)) }
+
+    MBottomSheet(onDismiss = onDismiss, title = "REALLY VISUALS") {
+        Text(
+            tr("Настройки будущего клиентского визуального мода. Сейчас здесь сохраняются предпочтения; эффекты в Minecraft ещё не подключены."),
+            style = MillidaType.small,
+            color = millida.fgMuted,
+        )
+        Spacer(Modifier.height(12.dp))
+        ReallyVisualToggle("Custom Crosshair", tr("Настройка прицела"), crosshair) {
+            crosshair = it
+            prefs.edit().putBoolean("crosshair", it).apply()
+        }
+        ReallyVisualToggle("Hit Particles", tr("Частицы попадания"), hitParticles) {
+            hitParticles = it
+            prefs.edit().putBoolean("hit_particles", it).apply()
+        }
+        ReallyVisualToggle("Jump Circles", tr("Круги при прыжке"), jumpCircles) {
+            jumpCircles = it
+            prefs.edit().putBoolean("jump_circles", it).apply()
+        }
+        ReallyVisualToggle("Keystrokes HUD", tr("Отображение нажатых клавиш"), keystrokes) {
+            keystrokes = it
+            prefs.edit().putBoolean("keystrokes", it).apply()
+        }
+        ReallyVisualToggle("CPS HUD", tr("Счётчик кликов в секунду"), cps) {
+            cps = it
+            prefs.edit().putBoolean("cps", it).apply()
+        }
+        ReallyVisualToggle("FullBright", tr("Повышенная яркость"), fullBright) {
+            fullBright = it
+            prefs.edit().putBoolean("full_bright", it).apply()
+        }
+    }
+}
+
+@Composable
+private fun ReallyVisualToggle(
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    MListRow(
+        title = title,
+        subtitle = subtitle,
+        plate = false,
+        trailing = {
+            Switch(checked = checked, onCheckedChange = onCheckedChange)
+        },
+    )
+}
+"""
+    more_source += sheet
+    more_screen.write_text(more_source, encoding="utf-8")
+
+print("Added the REALLY VISUALS preference panel to the More screen.")
