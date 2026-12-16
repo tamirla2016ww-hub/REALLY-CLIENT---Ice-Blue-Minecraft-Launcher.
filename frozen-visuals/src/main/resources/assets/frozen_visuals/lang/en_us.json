@@ -11,5 +11,22 @@
   "key.frozen_visuals.toggle_saturation": "Toggle saturation HUD",
   "key.frozen_visuals.toggle_ping": "Toggle ping HUD",
   "key.frozen_visuals.toggle_effects": "Toggle status effects HUD",
-  "key.frozen_visuals.open_menu": "Open Frozen Visuals menu"
+  "key.frozen_visuals.open_menu": "Open Frozen Visuals menu",
+  "screen.frozen_visuals.title": "FROZEN VISUALS",
+  "screen.frozen_visuals.hint": "Press G to open this menu",
+  "screen.frozen_visuals.done": "Done",
+  "screen.frozen_visuals.toggle": "%s: %s",
+  "screen.frozen_visuals.on": "ON",
+  "screen.frozen_visuals.off": "OFF",
+  "screen.frozen_visuals.hud": "Frozen HUD",
+  "screen.frozen_visuals.crosshair": "Ice Crosshair",
+  "screen.frozen_visuals.keystrokes": "Keystrokes",
+  "screen.frozen_visuals.cps": "CPS Counter",
+  "screen.frozen_visuals.vitals": "Health / Armor",
+  "screen.frozen_visuals.coordinates": "Coordinates",
+  "screen.frozen_visuals.direction": "Direction",
+  "screen.frozen_visuals.hunger": "Hunger",
+  "screen.frozen_visuals.saturation": "Saturation",
+  "screen.frozen_visuals.ping": "Ping",
+  "screen.frozen_visuals.effects": "Status Effects"
 }
