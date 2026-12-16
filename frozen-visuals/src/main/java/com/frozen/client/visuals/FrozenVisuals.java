@@ -3,7 +3,12 @@ package com.frozen.client.visuals;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Properties;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -28,9 +33,11 @@ public final class FrozenVisuals implements ClientModInitializer {
     private static KeyMapping toggleHud;
     private static KeyMapping toggleCrosshair;
     private static KeyMapping toggleStats;
+    private static final Path CONFIG_FILE = FabricLoader.getInstance().getConfigDir().resolve("frozen_visuals.properties");
 
     @Override
     public void onInitializeClient() {
+        loadConfig();
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath("frozen_visuals", "visuals")
         );
@@ -55,9 +62,11 @@ public final class FrozenVisuals implements ClientModInitializer {
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (toggleHud.consumeClick()) hudEnabled = !hudEnabled;
-            while (toggleCrosshair.consumeClick()) crosshairEnabled = !crosshairEnabled;
-            while (toggleStats.consumeClick()) statsEnabled = !statsEnabled;
+            boolean changed = false;
+            while (toggleHud.consumeClick()) { hudEnabled = !hudEnabled; changed = true; }
+            while (toggleCrosshair.consumeClick()) { crosshairEnabled = !crosshairEnabled; changed = true; }
+            while (toggleStats.consumeClick()) { statsEnabled = !statsEnabled; changed = true; }
+            if (changed) saveConfig();
 
             long now = System.currentTimeMillis();
             boolean attackDown = client.player != null && client.options.keyAttack.isDown();
@@ -79,6 +88,34 @@ public final class FrozenVisuals implements ClientModInitializer {
                 VanillaHudElements.CROSSHAIR,
                 ignored -> FrozenVisuals::renderCrosshair
         );
+    }
+
+    private static void loadConfig() {
+        if (!Files.exists(CONFIG_FILE)) return;
+        Properties properties = new Properties();
+        try (var reader = Files.newBufferedReader(CONFIG_FILE)) {
+            properties.load(reader);
+            hudEnabled = Boolean.parseBoolean(properties.getProperty("hud", "true"));
+            crosshairEnabled = Boolean.parseBoolean(properties.getProperty("crosshair", "true"));
+            statsEnabled = Boolean.parseBoolean(properties.getProperty("stats", "true"));
+        } catch (IOException exception) {
+            System.err.println("[Frozen Visuals] Could not read config: " + exception.getMessage());
+        }
+    }
+
+    private static void saveConfig() {
+        Properties properties = new Properties();
+        properties.setProperty("hud", Boolean.toString(hudEnabled));
+        properties.setProperty("crosshair", Boolean.toString(crosshairEnabled));
+        properties.setProperty("stats", Boolean.toString(statsEnabled));
+        try {
+            Files.createDirectories(CONFIG_FILE.getParent());
+            try (var writer = Files.newBufferedWriter(CONFIG_FILE)) {
+                properties.store(writer, "Frozen Visuals settings");
+            }
+        } catch (IOException exception) {
+            System.err.println("[Frozen Visuals] Could not save config: " + exception.getMessage());
+        }
     }
 
     private static void pruneClicks(Deque<Long> clicks, long now) {
