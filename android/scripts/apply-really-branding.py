@@ -50,4 +50,21 @@ glyph.write_text(
     '</vector>\n',
     encoding="utf-8",
 )
-print("Applied REALLY CLIENT name, unique application ID, Ice Blue accent, and custom launcher icon.")
+# Replace the upstream wordmark in the actual launcher UI, not only the Android app label.
+brand_mark = project / "app/src/main/kotlin/net/millida/launcher/ui/BrandMark.kt"
+brand_source = brand_mark.read_text(encoding="utf-8")
+brand_source = brand_source.replace('contentDescription = "Millida"', 'contentDescription = "REALLY CLIENT"')
+brand_source = brand_source.replace('append("MILLIDA")', 'append("REALLY CLIENT")')
+brand_mark.write_text(brand_source, encoding="utf-8")
+
+# Localized UI resources can contain the product name too. Update only translation
+# assets; keep package names, deep links, upstream attribution and license notices intact.
+translations = project / "app/src/main/assets/i18n"
+if translations.is_dir():
+    for translation in translations.glob("*.json"):
+        text = translation.read_text(encoding="utf-8")
+        updated = re.sub(r"(?i)\\bMillida\\b", "REALLY CLIENT", text)
+        if updated != text:
+            translation.write_text(updated, encoding="utf-8")
+
+print("Applied REALLY CLIENT branding to the app label, in-app wordmark, translations, application ID, Ice Blue accent, and launcher icon.")
