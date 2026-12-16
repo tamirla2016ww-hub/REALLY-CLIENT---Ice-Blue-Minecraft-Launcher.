@@ -7,6 +7,10 @@ on:
       - "android/**"
       - ".github/workflows/really-client-android.yml"
 
+concurrency:
+  group: really-client-android-build
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -35,6 +39,7 @@ jobs:
       - name: Apply REALLY CLIENT branding
         run: python3 android/scripts/apply-really-branding.py
       - name: Build Android APK
+        timeout-minutes: 35
         working-directory: millida-source
         run: |
           chmod +x gradlew
