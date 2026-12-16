@@ -28,5 +28,6 @@
   "screen.frozen_visuals.hunger": "Сытость",
   "screen.frozen_visuals.saturation": "Насыщение",
   "screen.frozen_visuals.ping": "Пинг",
-  "screen.frozen_visuals.effects": "Эффекты"
+  "screen.frozen_visuals.effects": "Эффекты",
+  "screen.frozen_visuals.fps_boost": "FPS-бустер"
 }
