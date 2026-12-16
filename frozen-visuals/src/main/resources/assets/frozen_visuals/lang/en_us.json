@@ -28,5 +28,6 @@
   "screen.frozen_visuals.hunger": "Hunger",
   "screen.frozen_visuals.saturation": "Saturation",
   "screen.frozen_visuals.ping": "Ping",
-  "screen.frozen_visuals.effects": "Status Effects"
+  "screen.frozen_visuals.effects": "Status Effects",
+  "screen.frozen_visuals.fps_boost": "FPS Booster"
 }
