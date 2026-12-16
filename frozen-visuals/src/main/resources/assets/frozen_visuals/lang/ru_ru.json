@@ -9,5 +9,6 @@
   "key.frozen_visuals.toggle_direction": "Включить/выключить направление взгляда",
   "key.frozen_visuals.toggle_hunger": "Включить/выключить уровень сытости",
   "key.frozen_visuals.toggle_saturation": "Включить/выключить уровень насыщения",
-  "key.frozen_visuals.toggle_ping": "Включить/выключить отображение пинга"
+  "key.frozen_visuals.toggle_ping": "Включить/выключить отображение пинга",
+  "key.frozen_visuals.toggle_effects": "Включить/выключить отображение эффектов"
 }
