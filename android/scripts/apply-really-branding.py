@@ -25,4 +25,29 @@ old = 'applicationId = "net.millida.launcher"'
 if old not in source:
     raise SystemExit("Could not find the Android applicationId in app/build.gradle.kts")
 gradle.write_text(source.replace(old, 'applicationId = "com.reallyclient.launcher"', 1), encoding="utf-8")
-print("Applied REALLY CLIENT label, unique application ID, and Ice Blue default accent.")
+colors = project / "app/src/main/res/values/colors.xml"
+color_source = colors.read_text(encoding="utf-8")
+import re
+color_source, count = re.subn(
+    r'(<color name="ic_launcher_background">)[^<]*(</color>)',
+    r'\\g<1>#071B3B\\g<2>',
+    color_source,
+    count=1,
+)
+if count != 1:
+    raise SystemExit("Could not find the launcher icon background color")
+colors.write_text(color_source, encoding="utf-8")
+
+glyph = project / "app/src/main/res/drawable/ic_launcher_glyph.xml"
+glyph.write_text(
+    '<?xml version="1.0" encoding="utf-8"?>\\n'
+    '<vector xmlns:android="http://schemas.android.com/apk/res/android"\\n'
+    '    android:width="108dp" android:height="108dp"\\n'
+    '    android:viewportWidth="108" android:viewportHeight="108">\\n'
+    '    <path android:fillColor="#FFFFFFFF" android:pathData="'
+    'M24,20h16v68H24z M40,20h32v14H40z M72,34h12v24H72z '
+    'M40,48h32v14H40z M54,62h17v13H54z M67,72h17v16H67z" />\\n'
+    '</vector>\\n',
+    encoding="utf-8",
+)
+print("Applied REALLY CLIENT name, unique application ID, Ice Blue accent, and custom launcher icon.")
