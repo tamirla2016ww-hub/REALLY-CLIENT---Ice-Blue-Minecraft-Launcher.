@@ -163,6 +163,8 @@ private fun FrozenVisualsSheet(onDismiss: () -> Unit) {
     var jumpCircles by remember { mutableStateOf(prefs.getBoolean("jump_circles", false)) }
     var keystrokes by remember { mutableStateOf(prefs.getBoolean("keystrokes", true)) }
     var cps by remember { mutableStateOf(prefs.getBoolean("cps", true)) }
+    var saturation by remember { mutableStateOf(prefs.getBoolean("saturation", true)) }
+    var ping by remember { mutableStateOf(prefs.getBoolean("ping", true)) }
     var fullBright by remember { mutableStateOf(prefs.getBoolean("full_bright", false)) }
 
     MBottomSheet(onDismiss = onDismiss, title = "FROZEN VISUALS") {
@@ -191,6 +193,14 @@ private fun FrozenVisualsSheet(onDismiss: () -> Unit) {
         ReallyVisualToggle("CPS HUD", tr("Счётчик кликов в секунду"), cps) {
             cps = it
             prefs.edit().putBoolean("cps", it).apply()
+        }
+        ReallyVisualToggle("Saturation HUD", tr("Уровень насыщения"), saturation) {
+            saturation = it
+            prefs.edit().putBoolean("saturation", it).apply()
+        }
+        ReallyVisualToggle("Ping HUD", tr("Задержка соединения"), ping) {
+            ping = it
+            prefs.edit().putBoolean("ping", it).apply()
         }
         ReallyVisualToggle("FullBright", tr("Повышенная яркость"), fullBright) {
             fullBright = it
