@@ -33,8 +33,10 @@ public final class FrozenVisualsScreen extends Screen {
                 : Math.min(220, this.width - 24);
         int totalWidth = columns * buttonWidth + (columns - 1) * gap;
         int left = (this.width - totalWidth) / 2;
-        int top = 40;
-        int rowHeight = this.height < 190 ? 18 : 21;
+        int top = 38;
+        int rowCount = (OPTIONS.length + columns - 1) / columns;
+        int availableRowsHeight = Math.max(78, this.height - top - 28);
+        int rowHeight = Math.min(21, availableRowsHeight / rowCount);
 
         for (int i = 0; i < OPTIONS.length; i++) {
             final String key = OPTIONS[i][0];
