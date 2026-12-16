@@ -10,6 +10,12 @@ base {
     archivesName = "frozen-visuals"
 }
 
+repositories {
+    // Mirror Maven Central to avoid transient shared-runner HTTP 429 responses.
+    maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" }
+    mavenCentral()
+}
+
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     mappings loom.officialMojangMappings()
