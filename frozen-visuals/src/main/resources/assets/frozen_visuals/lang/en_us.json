@@ -2,5 +2,6 @@
   "key.category.frozen_visuals.visuals": "Frozen Visuals",
   "key.frozen_visuals.toggle_hud": "Toggle Frozen HUD",
   "key.frozen_visuals.toggle_crosshair": "Toggle Ice Crosshair",
-  "key.frozen_visuals.toggle_stats": "Toggle PvP stats HUD"
+  "key.frozen_visuals.toggle_stats": "Toggle PvP stats HUD",
+  "key.frozen_visuals.toggle_keystrokes": "Toggle WASD HUD"
 }
