@@ -10,5 +10,6 @@
   "key.frozen_visuals.toggle_hunger": "Toggle hunger HUD",
   "key.frozen_visuals.toggle_saturation": "Toggle saturation HUD",
   "key.frozen_visuals.toggle_ping": "Toggle ping HUD",
-  "key.frozen_visuals.toggle_effects": "Toggle status effects HUD"
+  "key.frozen_visuals.toggle_effects": "Toggle status effects HUD",
+  "key.frozen_visuals.open_menu": "Open Frozen Visuals menu"
 }
