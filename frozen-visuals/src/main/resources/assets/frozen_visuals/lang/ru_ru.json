@@ -11,5 +11,22 @@
   "key.frozen_visuals.toggle_saturation": "Включить/выключить уровень насыщения",
   "key.frozen_visuals.toggle_ping": "Включить/выключить отображение пинга",
   "key.frozen_visuals.toggle_effects": "Включить/выключить отображение эффектов",
-  "key.frozen_visuals.open_menu": "Открыть меню Frozen Visuals"
+  "key.frozen_visuals.open_menu": "Открыть меню Frozen Visuals",
+  "screen.frozen_visuals.title": "ВИЗУАЛЫ FROZEN",
+  "screen.frozen_visuals.hint": "Нажми G, чтобы открыть меню",
+  "screen.frozen_visuals.done": "Готово",
+  "screen.frozen_visuals.toggle": "%s: %s",
+  "screen.frozen_visuals.on": "ВКЛ",
+  "screen.frozen_visuals.off": "ВЫКЛ",
+  "screen.frozen_visuals.hud": "HUD Frozen",
+  "screen.frozen_visuals.crosshair": "Ледяной прицел",
+  "screen.frozen_visuals.keystrokes": "Клавиши WASD",
+  "screen.frozen_visuals.cps": "Счётчик CPS",
+  "screen.frozen_visuals.vitals": "Здоровье / броня",
+  "screen.frozen_visuals.coordinates": "Координаты",
+  "screen.frozen_visuals.direction": "Направление",
+  "screen.frozen_visuals.hunger": "Сытость",
+  "screen.frozen_visuals.saturation": "Насыщение",
+  "screen.frozen_visuals.ping": "Пинг",
+  "screen.frozen_visuals.effects": "Эффекты"
 }
