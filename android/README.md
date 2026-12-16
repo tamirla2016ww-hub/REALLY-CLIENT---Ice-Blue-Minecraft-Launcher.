@@ -1,4 +1,4 @@
-# REALLY CLIENT — Android
+# Frozen — Android
 
 Ice Blue edition for Android phones and tablets. The Android app is built from the Millida Launcher Android engine; the desktop Prism Launcher source in the repository root is kept separate and unchanged.
 
@@ -10,7 +10,7 @@ Ice Blue edition for Android phones and tablets. The Android app is built from t
 - On-screen HUD editor: add and remove buttons, drag them to reposition, resize them, adjust opacity, configure key or mouse actions, and save layouts/profiles.
 - Touch input and sensitivity settings.
 
-The REALLY CLIENT build script applies the app name, separate application ID, and blue default accent during the build. These branding changes do not replace Millida's underlying launcher code.
+The Frozen build script applies the app name, separate application ID, and blue default accent during the build. These branding changes do not replace Millida's underlying launcher code.
 
 ## Build an APK
 
@@ -20,9 +20,9 @@ The GitHub Actions workflow checks out the pinned Millida source, applies brandi
 ./gradlew :app:assembleDebug
 ```
 
-The APK is uploaded as the workflow artifact named `really-client-debug-apk`.
+The APK is uploaded as the workflow artifact named `frozen-debug-apk`.
 
-To start a build manually, open the repository's **Actions** tab, choose **REALLY CLIENT Android APK**, tap **Run workflow**, select branch `really-client-android`, and confirm.
+To start a build manually, open the repository's **Actions** tab, choose **Frozen Android APK**, tap **Run workflow**, select branch `really-client-android`, and confirm.
 
 ## Important
 
@@ -32,4 +32,4 @@ This is an early branded build of the upstream launcher, not a completed indepen
 
 Android engine: [millida/launcher-mobile](https://github.com/millida/launcher-mobile), pinned in the workflow to commit `3cf228ed8434c84b685d6cb8714be2fc39063758`.
 
-Millida Launcher is distributed under GNU GPL version 3. Its license text is included as [LICENSE-MILLIDA](LICENSE-MILLIDA). Millida is a separate project; REALLY CLIENT is an independent community fork and is not an official Millida release.
+Millida Launcher is distributed under GNU GPL version 3. Its license text is included as [LICENSE-MILLIDA](LICENSE-MILLIDA). Millida is a separate project; Frozen is an independent community fork and is not an official Millida release.
