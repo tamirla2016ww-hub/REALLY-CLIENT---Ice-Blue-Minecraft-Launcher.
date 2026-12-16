@@ -19,6 +19,7 @@ public final class FrozenVisuals implements ClientModInitializer {
     private static final long CPS_WINDOW_MS = 1_000L;
     private static boolean hudEnabled = true;
     private static boolean crosshairEnabled = true;
+    private static boolean statsEnabled = true;
     private static boolean wasAttackDown;
     private static boolean wasUseDown;
     private static final Deque<Long> attackClicks = new ArrayDeque<>();
@@ -26,6 +27,7 @@ public final class FrozenVisuals implements ClientModInitializer {
 
     private static KeyMapping toggleHud;
     private static KeyMapping toggleCrosshair;
+    private static KeyMapping toggleStats;
 
     @Override
     public void onInitializeClient() {
@@ -45,10 +47,17 @@ public final class FrozenVisuals implements ClientModInitializer {
                 InputConstants.KEY_F7,
                 category
         ));
+        toggleStats = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.frozen_visuals.toggle_stats",
+                InputConstants.Type.KEYSYM,
+                InputConstants.KEY_F6,
+                category
+        ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (toggleHud.consumeClick()) hudEnabled = !hudEnabled;
             while (toggleCrosshair.consumeClick()) crosshairEnabled = !crosshairEnabled;
+            while (toggleStats.consumeClick()) statsEnabled = !statsEnabled;
 
             long now = System.currentTimeMillis();
             boolean attackDown = client.player != null && client.options.keyAttack.isDown();
@@ -84,7 +93,7 @@ public final class FrozenVisuals implements ClientModInitializer {
 
         int x = 8;
         int y = 8;
-        graphics.fill(x, y, x + 112, y + 72, PANEL);
+        graphics.fill(x, y, x + 112, y + (statsEnabled ? 72 : 42), PANEL);
         graphics.fill(x, y, x + 112, y + 2, ICE);
         graphics.drawString(client.font, "FROZEN", x + 7, y + 6, ICE, true);
         graphics.drawString(client.font, "FPS " + client.getFps(), x + 68, y + 6, 0xFFFFFFFF, true);
@@ -93,22 +102,25 @@ public final class FrozenVisuals implements ClientModInitializer {
         drawKey(graphics, client, "A", x + 23, y + 31, client.options.keyLeft.isDown());
         drawKey(graphics, client, "S", x + 46, y + 31, client.options.keyDown.isDown());
         drawKey(graphics, client, "D", x + 69, y + 31, client.options.keyRight.isDown());
-        graphics.drawString(
-                client.font,
-                "CPS L:" + attackClicks.size() + " R:" + useClicks.size(),
-                x + 7,
-                y + 46,
-                0xFFFFFFFF,
-                true
-        );
-        graphics.drawString(
-                client.font,
-                "HP " + Math.round(client.player.getHealth()) + "  ARM " + client.player.getArmorValue(),
-                x + 7,
-                y + 58,
-                0xFFFFFFFF,
-                true
-        );
+        if (statsEnabled) {
+            graphics.drawString(
+                    client.font,
+                    "CPS L:" + attackClicks.size() + " R:" + useClicks.size(),
+                    x + 7,
+                    y + 46,
+                    0xFFFFFFFF,
+                    true
+            );
+            graphics.drawString(
+                    client.font,
+                    "HP " + Math.round(client.player.getHealth()) + "  ARM " + client.player.getArmorValue(),
+                    x + 7,
+                    y + 58,
+                    0xFFFFFFFF,
+                    true
+            );
+    
+        }
     }
 
     private static void drawKey(GuiGraphics graphics, Minecraft client, String label, int x, int y, boolean down) {
