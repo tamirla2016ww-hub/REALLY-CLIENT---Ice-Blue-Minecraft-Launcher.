@@ -36,6 +36,23 @@ jobs:
           if [ -z "$SDKMANAGER" ]; then echo "sdkmanager not found in $ANDROID_HOME"; exit 1; fi
           yes | "$SDKMANAGER" --licenses
           "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "ndk;27.0.12077973" "cmake;3.22.1"
+      - name: Set up JDK 21 for Frozen Visuals
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Build Frozen Visuals Fabric mod
+        run: gradle -p frozen-visuals build --no-daemon
+      - name: Bundle Frozen Visuals and Fabric API
+        run: |
+          mkdir -p millida-source/app/src/main/assets
+          cp frozen-visuals/build/libs/frozen-visuals-*.jar millida-source/app/src/main/assets/frozen-visuals.jar
+          curl -fL "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.1+1.21.11/fabric-api-0.141.1+1.21.11.jar" -o millida-source/app/src/main/assets/fabric-api.jar
+      - name: Set up JDK 17 for Android
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
       - name: Apply Frozen branding
         run: python3 android/scripts/apply-really-branding.py
       - name: Build Android APK
