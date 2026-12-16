@@ -76,21 +76,21 @@ print("Applied Frozen branding to the app label, in-app wordmark, translations, 
 more_screen = project / "app/src/main/kotlin/net/millida/launcher/ui/MoreScreen.kt"
 more_source = more_screen.read_text(encoding="utf-8")
 if "private fun FrozenVisualsSheet" not in more_source:
-    import_marker = "import androidx.compose.material3.Text\\n"
+    import_marker = "import androidx.compose.material3.Text\n"
     if import_marker not in more_source:
         raise SystemExit("Could not locate MoreScreen Material3 imports")
     more_source = more_source.replace(
         import_marker,
-        import_marker + "import androidx.compose.material3.Switch\\n",
+        import_marker + "import androidx.compose.material3.Switch\n",
         1,
     )
-    state_marker = "    var newsOpen by remember { mutableStateOf(false) }\\n"
+    state_marker = "    var newsOpen by remember { mutableStateOf(false) }\n"
     if state_marker not in more_source:
         raise SystemExit("Could not locate MoreScreen state declarations")
     more_source = more_source.replace(
         state_marker,
-        state_marker + "    var visualsOpen by remember { mutableStateOf(false) }\\n"
-        + "    if (visualsOpen) FrozenVisualsSheet(onDismiss = { visualsOpen = false })\\n",
+        state_marker + "    var visualsOpen by remember { mutableStateOf(false) }\n"
+        + "    if (visualsOpen) FrozenVisualsSheet(onDismiss = { visualsOpen = false })\n",
         1,
     )
     tile_marker = '''        item(key = "more-premium") {
