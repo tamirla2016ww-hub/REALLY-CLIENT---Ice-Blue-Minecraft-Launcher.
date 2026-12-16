@@ -28,6 +28,7 @@ public final class FrozenVisuals implements ClientModInitializer {
     private static boolean vitalsEnabled = true;
     private static boolean keystrokesEnabled = true;
     private static boolean coordinatesEnabled = true;
+    private static boolean directionEnabled = true;
     private static boolean wasAttackDown;
     private static boolean wasUseDown;
     private static final Deque<Long> attackClicks = new ArrayDeque<>();
@@ -39,6 +40,7 @@ public final class FrozenVisuals implements ClientModInitializer {
     private static KeyMapping toggleVitals;
     private static KeyMapping toggleKeystrokes;
     private static KeyMapping toggleCoordinates;
+    private static KeyMapping toggleDirection;
     private static final Path CONFIG_FILE = FabricLoader.getInstance().getConfigDir().resolve("frozen_visuals.properties");
 
     @Override
@@ -78,6 +80,12 @@ public final class FrozenVisuals implements ClientModInitializer {
                 InputConstants.KEY_F9,
                 category
         ));
+        toggleDirection = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.frozen_visuals.toggle_direction",
+                InputConstants.Type.KEYSYM,
+                InputConstants.KEY_F10,
+                category
+        ));
         toggleVitals = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.frozen_visuals.toggle_vitals",
                 InputConstants.Type.KEYSYM,
@@ -93,6 +101,7 @@ public final class FrozenVisuals implements ClientModInitializer {
             while (toggleVitals.consumeClick()) { vitalsEnabled = !vitalsEnabled; changed = true; }
             while (toggleKeystrokes.consumeClick()) { keystrokesEnabled = !keystrokesEnabled; changed = true; }
             while (toggleCoordinates.consumeClick()) { coordinatesEnabled = !coordinatesEnabled; changed = true; }
+            while (toggleDirection.consumeClick()) { directionEnabled = !directionEnabled; changed = true; }
             if (changed) saveConfig();
 
             long now = System.currentTimeMillis();
@@ -129,6 +138,7 @@ public final class FrozenVisuals implements ClientModInitializer {
             vitalsEnabled = Boolean.parseBoolean(properties.getProperty("vitals", Boolean.toString(legacyStats)));
             keystrokesEnabled = Boolean.parseBoolean(properties.getProperty("keystrokes", "true"));
             coordinatesEnabled = Boolean.parseBoolean(properties.getProperty("coordinates", "true"));
+            directionEnabled = Boolean.parseBoolean(properties.getProperty("direction", "true"));
         } catch (IOException exception) {
             System.err.println("[Frozen Visuals] Could not read config: " + exception.getMessage());
         }
@@ -142,6 +152,7 @@ public final class FrozenVisuals implements ClientModInitializer {
         properties.setProperty("vitals", Boolean.toString(vitalsEnabled));
         properties.setProperty("keystrokes", Boolean.toString(keystrokesEnabled));
         properties.setProperty("coordinates", Boolean.toString(coordinatesEnabled));
+        properties.setProperty("direction", Boolean.toString(directionEnabled));
         try {
             Files.createDirectories(CONFIG_FILE.getParent());
             try (var writer = Files.newBufferedWriter(CONFIG_FILE)) {
@@ -164,7 +175,7 @@ public final class FrozenVisuals implements ClientModInitializer {
 
         int x = 8;
         int y = 8;
-        int height = 18 + (keystrokesEnabled ? 28 : 0) + (cpsEnabled ? 14 : 0) + (vitalsEnabled ? 14 : 0) + (coordinatesEnabled ? 14 : 0);
+        int height = 18 + (keystrokesEnabled ? 28 : 0) + (cpsEnabled ? 14 : 0) + (vitalsEnabled ? 14 : 0) + (coordinatesEnabled ? 14 : 0) + (directionEnabled ? 14 : 0);
         graphics.fill(x, y, x + 112, y + height, PANEL);
         graphics.fill(x, y, x + 112, y + 2, ICE);
         graphics.drawString(client.font, "FROZEN", x + 7, y + 6, ICE, true);
@@ -194,6 +205,11 @@ public final class FrozenVisuals implements ClientModInitializer {
                     String.format(java.util.Locale.ROOT, "XYZ %.1f / %.1f / %.1f",
                             client.player.getX(), client.player.getY(), client.player.getZ()),
                     x + 7, nextY, 0xFFFFFFFF, true);
+            nextY += 14;
+        }
+        if (directionEnabled) {
+            String facing = client.player.getDirection().getName().toUpperCase(java.util.Locale.ROOT);
+            graphics.drawString(client.font, "DIR " + facing, x + 7, nextY, ICE, true);
         }
     }
 
