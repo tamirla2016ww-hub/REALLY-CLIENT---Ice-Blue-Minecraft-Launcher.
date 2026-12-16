@@ -2,6 +2,7 @@
   "key.category.frozen_visuals.visuals": "Визуалы Frozen",
   "key.frozen_visuals.toggle_hud": "Включить/выключить HUD Frozen",
   "key.frozen_visuals.toggle_crosshair": "Включить/выключить ледяной прицел",
-  "key.frozen_visuals.toggle_stats": "Включить/выключить статистику PvP HUD",
-  "key.frozen_visuals.toggle_keystrokes": "Включить/выключить WASD HUD"
+  "key.frozen_visuals.toggle_stats": "Включить/выключить CPS HUD",
+  "key.frozen_visuals.toggle_keystrokes": "Включить/выключить WASD HUD",
+  "key.frozen_visuals.toggle_vitals": "Включить/выключить HP и броню"
 }
