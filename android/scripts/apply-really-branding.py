@@ -235,3 +235,117 @@ private fun ReallyVisualToggle(
     more_screen.write_text(more_source, encoding="utf-8")
 
 print("Added the FROZEN VISUALS preference panel to the More screen.")
+
+
+// Wire the bundled Fabric client mod into each selected Fabric profile.
+// The Android build workflow places both jars in app/src/main/assets.
+installer = project / "app/src/main/kotlin/net/millida/launcher/FrozenVisualsInstaller.kt"
+installer.write_text(r"""package net.millida.launcher
+
+import android.content.Context
+import java.io.File
+import java.io.IOException
+
+/**
+ * Installs or disables Frozen Visuals in the selected profile only.
+ * A disabled mod is kept as .jar.disabled so the player can re-enable it.
+ */
+object FrozenVisualsInstaller {
+    private const val PREFS = "frozen_visuals"
+    private const val MOD = "frozen-visuals.jar"
+    private const val API = "fabric-api.jar"
+
+    @Throws(IOException::class)
+    fun sync(context: Context, profileDir: File) {
+        val enabled = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean("enabled", true)
+        val mods = File(profileDir, "mods")
+        if (!enabled) {
+            listOf(MOD, API).forEach { name ->
+                val active = File(mods, name)
+                if (active.isFile) {
+                    val disabled = File(mods, "$name.disabled")
+                    if (disabled.exists() && !disabled.delete()) throw IOException("Cannot replace $disabled")
+                    if (!active.renameTo(disabled)) throw IOException("Cannot disable $active")
+                }
+            }
+            return
+        }
+
+        if (!mods.isDirectory && !mods.mkdirs()) throw IOException("Cannot create mods folder")
+        installAsset(context, MOD, File(mods, MOD))
+        installAsset(context, API, File(mods, API))
+        listOf(MOD, API).forEach { name ->
+            val disabled = File(mods, "$name.disabled")
+            val active = File(mods, name)
+            if (!active.exists() && disabled.isFile && !disabled.renameTo(active)) {
+                throw IOException("Cannot enable $disabled")
+            }
+        }
+    }
+
+    private fun installAsset(context: Context, asset: String, target: File) {
+        if (target.isFile && target.length() > 0L) return
+        val temporary = File(target.parentFile, target.name + ".part")
+        context.assets.open(asset).use { input ->
+            temporary.outputStream().use { output -> input.copyTo(output) }
+        }
+        if (!temporary.renameTo(target)) {
+            temporary.delete()
+            throw IOException("Cannot install $target")
+        }
+    }
+}
+""", encoding="utf-8")
+
+launch_model = project / "app/src/main/kotlin/net/millida/launcher/GameLaunchModel.kt"
+launch_source = launch_model.read_text(encoding="utf-8")
+launch_marker = '''        val profile = container.profiles.load().firstOrNull { it.id == request.profileId }
+            ?: throw IllegalStateException(tr("сборка не найдена"))
+'''
+if launch_marker not in launch_source:
+    raise SystemExit("Could not locate selected profile in GameLaunchModel")
+launch_source = launch_source.replace(
+    launch_marker,
+    launch_marker + '''
+        if (profile.loader == LoaderKind.FABRIC) {
+            withContext(Dispatchers.IO) {
+                runCatching {
+                    FrozenVisualsInstaller.sync(getApplication(), container.profiles.directory(profile))
+                }.onFailure {
+                    GameSession.note(sessionLog, "Frozen Visuals не установлен: ${it.message}")
+                    throw IllegalStateException(tr("Не удалось подключить Frozen Visuals: {reason}", it.message ?: "ошибка"))
+                }
+            }
+        }
+''',
+    1,
+)
+launch_model.write_text(launch_source, encoding="utf-8")
+
+more_screen = project / "app/src/main/kotlin/net/millida/launcher/ui/MoreScreen.kt"
+more_source = more_screen.read_text(encoding="utf-8")
+enabled_marker = '    var crosshair by remember { mutableStateOf(prefs.getBoolean("crosshair", true)) }\n'
+if enabled_marker not in more_source:
+    raise SystemExit("Could not locate Frozen Visuals preferences")
+more_source = more_source.replace(
+    enabled_marker,
+    '    var enabled by remember { mutableStateOf(prefs.getBoolean("enabled", true)) }\n' + enabled_marker,
+    1,
+)
+sheet_marker = '        Spacer(Modifier.height(12.dp))\n        ReallyVisualToggle("Custom Crosshair"'
+if sheet_marker not in more_source:
+    raise SystemExit("Could not locate Frozen Visuals sheet controls")
+more_source = more_source.replace(
+    sheet_marker,
+    '''        Spacer(Modifier.height(12.dp))
+        ReallyVisualToggle("Frozen Visuals", tr("Автоматическая установка в сборку Fabric"), enabled) {
+            enabled = it
+            prefs.edit().putBoolean("enabled", it).apply()
+        }
+        ReallyVisualToggle("Custom Crosshair"''',
+    1,
+)
+more_screen.write_text(more_source, encoding="utf-8")
+
+print("Connected Frozen Visuals installation to selected Fabric profiles and added a master enable/disable switch.")
