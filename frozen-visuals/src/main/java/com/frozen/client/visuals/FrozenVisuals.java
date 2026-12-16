@@ -39,6 +39,7 @@ public final class FrozenVisuals implements ClientModInitializer {
     private static final Deque<Long> useClicks = new ArrayDeque<>();
 
     private static KeyMapping toggleHud;
+    private static KeyMapping openMenu;
     private static KeyMapping toggleCrosshair;
     private static KeyMapping toggleStats;
     private static KeyMapping toggleVitals;
@@ -58,6 +59,12 @@ public final class FrozenVisuals implements ClientModInitializer {
                 Identifier.fromNamespaceAndPath("frozen_visuals", "visuals")
         );
 
+        openMenu = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.frozen_visuals.open_menu",
+                InputConstants.Type.KEYSYM,
+                InputConstants.KEY_G,
+                category
+        ));
         toggleHud = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.frozen_visuals.toggle_hud",
                 InputConstants.Type.KEYSYM,
@@ -126,6 +133,9 @@ public final class FrozenVisuals implements ClientModInitializer {
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (openMenu.consumeClick()) {
+                if (client.screen == null) client.setScreen(new FrozenVisualsScreen());
+            }
             boolean changed = false;
             while (toggleHud.consumeClick()) { hudEnabled = !hudEnabled; changed = true; }
             while (toggleCrosshair.consumeClick()) { crosshairEnabled = !crosshairEnabled; changed = true; }
@@ -160,6 +170,41 @@ public final class FrozenVisuals implements ClientModInitializer {
                 VanillaHudElements.CROSSHAIR,
                 ignored -> FrozenVisuals::renderCrosshair
         );
+    }
+
+    static boolean getOption(String option) {
+        return switch (option) {
+            case "hud" -> hudEnabled;
+            case "crosshair" -> crosshairEnabled;
+            case "cps" -> cpsEnabled;
+            case "vitals" -> vitalsEnabled;
+            case "keystrokes" -> keystrokesEnabled;
+            case "coordinates" -> coordinatesEnabled;
+            case "direction" -> directionEnabled;
+            case "hunger" -> hungerEnabled;
+            case "saturation" -> saturationEnabled;
+            case "ping" -> pingEnabled;
+            case "effects" -> effectsEnabled;
+            default -> false;
+        };
+    }
+
+    static void setOption(String option, boolean value) {
+        switch (option) {
+            case "hud" -> hudEnabled = value;
+            case "crosshair" -> crosshairEnabled = value;
+            case "cps" -> cpsEnabled = value;
+            case "vitals" -> vitalsEnabled = value;
+            case "keystrokes" -> keystrokesEnabled = value;
+            case "coordinates" -> coordinatesEnabled = value;
+            case "direction" -> directionEnabled = value;
+            case "hunger" -> hungerEnabled = value;
+            case "saturation" -> saturationEnabled = value;
+            case "ping" -> pingEnabled = value;
+            case "effects" -> effectsEnabled = value;
+            default -> { return; }
+        }
+        saveConfig();
     }
 
     private static void loadConfig() {
