@@ -63,7 +63,7 @@ translations = project / "app/src/main/assets/i18n"
 if translations.is_dir():
     for translation in translations.glob("*.json"):
         text = translation.read_text(encoding="utf-8")
-        updated = re.sub(r"(?i)\\bMillida\\b", "REALLY CLIENT", text)
+        updated = re.sub(r"(?i)\bMillida\b", "REALLY CLIENT", text)
         if updated != text:
             translation.write_text(updated, encoding="utf-8")
 
