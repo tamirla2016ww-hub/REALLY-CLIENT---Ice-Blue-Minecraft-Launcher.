@@ -32,6 +32,7 @@ public final class FrozenVisuals implements ClientModInitializer {
     private static boolean hungerEnabled = true;
     private static boolean saturationEnabled = true;
     private static boolean pingEnabled = true;
+    private static boolean effectsEnabled = true;
     private static boolean wasAttackDown;
     private static boolean wasUseDown;
     private static final Deque<Long> attackClicks = new ArrayDeque<>();
@@ -47,6 +48,7 @@ public final class FrozenVisuals implements ClientModInitializer {
     private static KeyMapping toggleHunger;
     private static KeyMapping toggleSaturation;
     private static KeyMapping togglePing;
+    private static KeyMapping toggleEffects;
     private static final Path CONFIG_FILE = FabricLoader.getInstance().getConfigDir().resolve("frozen_visuals.properties");
 
     @Override
@@ -110,6 +112,12 @@ public final class FrozenVisuals implements ClientModInitializer {
                 InputConstants.KEY_P,
                 category
         ));
+        toggleEffects = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.frozen_visuals.toggle_effects",
+                InputConstants.Type.KEYSYM,
+                InputConstants.KEY_O,
+                category
+        ));
         toggleVitals = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.frozen_visuals.toggle_vitals",
                 InputConstants.Type.KEYSYM,
@@ -129,6 +137,7 @@ public final class FrozenVisuals implements ClientModInitializer {
             while (toggleHunger.consumeClick()) { hungerEnabled = !hungerEnabled; changed = true; }
             while (toggleSaturation.consumeClick()) { saturationEnabled = !saturationEnabled; changed = true; }
             while (togglePing.consumeClick()) { pingEnabled = !pingEnabled; changed = true; }
+            while (toggleEffects.consumeClick()) { effectsEnabled = !effectsEnabled; changed = true; }
             if (changed) saveConfig();
 
             long now = System.currentTimeMillis();
@@ -169,6 +178,7 @@ public final class FrozenVisuals implements ClientModInitializer {
             hungerEnabled = Boolean.parseBoolean(properties.getProperty("hunger", "true"));
             saturationEnabled = Boolean.parseBoolean(properties.getProperty("saturation", "true"));
             pingEnabled = Boolean.parseBoolean(properties.getProperty("ping", "true"));
+            effectsEnabled = Boolean.parseBoolean(properties.getProperty("effects", "true"));
         } catch (IOException exception) {
             System.err.println("[Frozen Visuals] Could not read config: " + exception.getMessage());
         }
@@ -186,6 +196,7 @@ public final class FrozenVisuals implements ClientModInitializer {
         properties.setProperty("hunger", Boolean.toString(hungerEnabled));
         properties.setProperty("saturation", Boolean.toString(saturationEnabled));
         properties.setProperty("ping", Boolean.toString(pingEnabled));
+        properties.setProperty("effects", Boolean.toString(effectsEnabled));
         try {
             Files.createDirectories(CONFIG_FILE.getParent());
             try (var writer = Files.newBufferedWriter(CONFIG_FILE)) {
@@ -208,7 +219,7 @@ public final class FrozenVisuals implements ClientModInitializer {
 
         int x = 8;
         int y = 8;
-        int height = 18 + (keystrokesEnabled ? 28 : 0) + (cpsEnabled ? 14 : 0) + (vitalsEnabled ? 14 : 0) + (coordinatesEnabled ? 14 : 0) + (directionEnabled ? 14 : 0) + (hungerEnabled ? 14 : 0) + (saturationEnabled ? 14 : 0) + (pingEnabled ? 14 : 0);
+        int height = 18 + (keystrokesEnabled ? 28 : 0) + (cpsEnabled ? 14 : 0) + (vitalsEnabled ? 14 : 0) + (coordinatesEnabled ? 14 : 0) + (directionEnabled ? 14 : 0) + (hungerEnabled ? 14 : 0) + (saturationEnabled ? 14 : 0) + (pingEnabled ? 14 : 0) + (effectsEnabled ? 14 : 0);
         graphics.fill(x, y, x + 112, y + height, PANEL);
         graphics.fill(x, y, x + 112, y + 2, ICE);
         graphics.drawString(client.font, "FROZEN", x + 7, y + 6, ICE, true);
@@ -262,6 +273,11 @@ public final class FrozenVisuals implements ClientModInitializer {
             var playerInfo = connection == null ? null : connection.getPlayerInfo(client.player.getUUID());
             String pingText = playerInfo == null ? "PING --" : "PING " + playerInfo.getLatency() + " ms";
             graphics.drawString(client.font, pingText, x + 7, nextY, 0xFFFFFFFF, true);
+            nextY += 14;
+        }
+        if (effectsEnabled) {
+            graphics.drawString(client.font, "EFFECTS " + client.player.getActiveEffects().size(),
+                    x + 7, nextY, ICE, true);
         }
     }
 
