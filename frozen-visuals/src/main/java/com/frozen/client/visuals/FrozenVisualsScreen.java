@@ -17,7 +17,8 @@ public final class FrozenVisualsScreen extends Screen {
             {"hunger", "screen.frozen_visuals.hunger"},
             {"saturation", "screen.frozen_visuals.saturation"},
             {"ping", "screen.frozen_visuals.ping"},
-            {"effects", "screen.frozen_visuals.effects"}
+            {"effects", "screen.frozen_visuals.effects"},
+            {"fps_boost", "screen.frozen_visuals.fps_boost"}
     };
 
     public FrozenVisualsScreen() {
