@@ -70,12 +70,12 @@ if translations.is_dir():
 print("Applied Frozen branding to the app label, in-app wordmark, translations, application ID, Ice Blue accent, and launcher icon.")
 
 
-# Add the first native REALLY VISUALS panel to the launcher. These are saved
+# Add the first native FROZEN VISUALS panel to the launcher. These are saved
 # preferences for the upcoming in-game client module; they are not advertised
 # as active Minecraft effects until that module is integrated.
 more_screen = project / "app/src/main/kotlin/net/millida/launcher/ui/MoreScreen.kt"
 more_source = more_screen.read_text(encoding="utf-8")
-if "private fun ReallyVisualsSheet" not in more_source:
+if "private fun FrozenVisualsSheet" not in more_source:
     import_marker = "import androidx.compose.material3.Text\\n"
     if import_marker not in more_source:
         raise SystemExit("Could not locate MoreScreen Material3 imports")
@@ -90,7 +90,7 @@ if "private fun ReallyVisualsSheet" not in more_source:
     more_source = more_source.replace(
         state_marker,
         state_marker + "    var visualsOpen by remember { mutableStateOf(false) }\\n"
-        + "    if (visualsOpen) ReallyVisualsSheet(onDismiss = { visualsOpen = false })\\n",
+        + "    if (visualsOpen) FrozenVisualsSheet(onDismiss = { visualsOpen = false })\\n",
         1,
     )
     tile_marker = '''        item(key = "more-premium") {
@@ -103,7 +103,7 @@ if "private fun ReallyVisualsSheet" not in more_source:
         tile_marker,
         '''        item(key = "more-visuals") {
             MListRow(
-                title = "REALLY VISUALS",
+                title = "FROZEN VISUALS",
                 subtitle = tr("PvP HUD и настройки визуального мода"),
                 icon = MIcons.settings,
                 onClick = { visualsOpen = true },
@@ -116,10 +116,10 @@ if "private fun ReallyVisualsSheet" not in more_source:
     sheet = r"""
 
 @Composable
-private fun ReallyVisualsSheet(onDismiss: () -> Unit) {
+private fun FrozenVisualsSheet(onDismiss: () -> Unit) {
     val context = LocalContext.current
     val prefs = remember(context) {
-        context.getSharedPreferences("really_visuals", android.content.Context.MODE_PRIVATE)
+        context.getSharedPreferences("frozen_visuals", android.content.Context.MODE_PRIVATE)
     }
     var crosshair by remember { mutableStateOf(prefs.getBoolean("crosshair", true)) }
     var hitParticles by remember { mutableStateOf(prefs.getBoolean("hit_particles", true)) }
@@ -128,7 +128,7 @@ private fun ReallyVisualsSheet(onDismiss: () -> Unit) {
     var cps by remember { mutableStateOf(prefs.getBoolean("cps", true)) }
     var fullBright by remember { mutableStateOf(prefs.getBoolean("full_bright", false)) }
 
-    MBottomSheet(onDismiss = onDismiss, title = "REALLY VISUALS") {
+    MBottomSheet(onDismiss = onDismiss, title = "FROZEN VISUALS") {
         Text(
             tr("Настройки будущего клиентского визуального мода. Сейчас здесь сохраняются предпочтения; эффекты в Minecraft ещё не подключены."),
             style = MillidaType.small,
@@ -182,4 +182,4 @@ private fun ReallyVisualToggle(
     more_source += sheet
     more_screen.write_text(more_source, encoding="utf-8")
 
-print("Added the REALLY VISUALS preference panel to the More screen.")
+print("Added the FROZEN VISUALS preference panel to the More screen.")
