@@ -4,5 +4,6 @@
   "key.frozen_visuals.toggle_crosshair": "Включить/выключить ледяной прицел",
   "key.frozen_visuals.toggle_stats": "Включить/выключить CPS HUD",
   "key.frozen_visuals.toggle_keystrokes": "Включить/выключить WASD HUD",
-  "key.frozen_visuals.toggle_vitals": "Включить/выключить HP и броню"
+  "key.frozen_visuals.toggle_vitals": "Включить/выключить HP и броню",
+  "key.frozen_visuals.toggle_coordinates": "Включить/выключить координаты"
 }
