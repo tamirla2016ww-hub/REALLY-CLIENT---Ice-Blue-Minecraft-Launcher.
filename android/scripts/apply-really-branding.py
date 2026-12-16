@@ -165,6 +165,7 @@ private fun FrozenVisualsSheet(onDismiss: () -> Unit) {
     var cps by remember { mutableStateOf(prefs.getBoolean("cps", true)) }
     var saturation by remember { mutableStateOf(prefs.getBoolean("saturation", true)) }
     var ping by remember { mutableStateOf(prefs.getBoolean("ping", true)) }
+    var effects by remember { mutableStateOf(prefs.getBoolean("effects", true)) }
     var fullBright by remember { mutableStateOf(prefs.getBoolean("full_bright", false)) }
 
     MBottomSheet(onDismiss = onDismiss, title = "FROZEN VISUALS") {
@@ -201,6 +202,10 @@ private fun FrozenVisualsSheet(onDismiss: () -> Unit) {
         ReallyVisualToggle("Ping HUD", tr("Задержка соединения"), ping) {
             ping = it
             prefs.edit().putBoolean("ping", it).apply()
+        }
+        ReallyVisualToggle("Effects HUD", tr("Активные эффекты зелий"), effects) {
+            effects = it
+            prefs.edit().putBoolean("effects", it).apply()
         }
         ReallyVisualToggle("FullBright", tr("Повышенная яркость"), fullBright) {
             fullBright = it
