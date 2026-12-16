@@ -7,5 +7,6 @@
   "key.frozen_visuals.toggle_vitals": "Включить/выключить HP и броню",
   "key.frozen_visuals.toggle_coordinates": "Включить/выключить координаты",
   "key.frozen_visuals.toggle_direction": "Включить/выключить направление взгляда",
-  "key.frozen_visuals.toggle_hunger": "Включить/выключить уровень сытости"
+  "key.frozen_visuals.toggle_hunger": "Включить/выключить уровень сытости",
+  "key.frozen_visuals.toggle_saturation": "Включить/выключить уровень насыщения"
 }
