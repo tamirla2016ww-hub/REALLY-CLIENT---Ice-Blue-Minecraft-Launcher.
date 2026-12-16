@@ -84,7 +84,7 @@ public final class FrozenVisuals implements ClientModInitializer {
 
         int x = 8;
         int y = 8;
-        graphics.fill(x, y, x + 112, y + 60, PANEL);
+        graphics.fill(x, y, x + 112, y + 72, PANEL);
         graphics.fill(x, y, x + 112, y + 2, ICE);
         graphics.drawString(client.font, "FROZEN", x + 7, y + 6, ICE, true);
         graphics.drawString(client.font, "FPS " + client.getFps(), x + 68, y + 6, 0xFFFFFFFF, true);
@@ -98,6 +98,14 @@ public final class FrozenVisuals implements ClientModInitializer {
                 "CPS L:" + attackClicks.size() + " R:" + useClicks.size(),
                 x + 7,
                 y + 46,
+                0xFFFFFFFF,
+                true
+        );
+        graphics.drawString(
+                client.font,
+                "HP " + Math.round(client.player.getHealth()) + "  ARM " + client.player.getArmorValue(),
+                x + 7,
+                y + 58,
                 0xFFFFFFFF,
                 true
         );
