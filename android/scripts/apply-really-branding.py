@@ -25,6 +25,27 @@ old = 'applicationId = "net.millida.launcher"'
 if old not in source:
     raise SystemExit("Could not find the Android applicationId in app/build.gradle.kts")
 gradle.write_text(source.replace(old, 'applicationId = "com.reallyclient.launcher"', 1), encoding="utf-8")
+
+# Keep both Minecraft account routes available in the Android debug build.
+# The upstream launcher already implements Microsoft and offline-nickname auth;
+# fail the build if a future upstream update silently removes either route.
+for required in (
+    'buildConfigField("boolean", "OFFLINE_LOGIN", "true")',
+    'buildConfigField("boolean", "GUEST_LOGIN", "true")',
+):
+    if required not in source:
+        raise SystemExit(f"Required login option is not enabled: {required}")
+
+account_screen = project / "app/src/main/kotlin/net/millida/launcher/ui/AccountScreen.kt"
+account_source = account_screen.read_text(encoding="utf-8")
+for required in (
+    "BuildConfig.OFFLINE_LOGIN && BuildConfig.GUEST_LOGIN",
+    "GameAccountWay.OFFLINE",
+    "GameAccountWay.LICENCE",
+):
+    if required not in account_source:
+        raise SystemExit(f"Expected Microsoft/offline account choice is missing: {required}")
+print("Verified Microsoft licence login and offline nickname login are available in the Android debug build.")
 colors = project / "app/src/main/res/values/colors.xml"
 color_source = colors.read_text(encoding="utf-8")
 import re
