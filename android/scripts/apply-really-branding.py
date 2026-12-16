@@ -7,7 +7,7 @@ if not (project / "settings.gradle.kts").is_file():
 strings = project / "app/src/main/res/values/strings.xml"
 strings.write_text(
     '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
-    '    <string name="app_name">REALLY CLIENT</string>\n'
+    '    <string name="app_name">Frozen</string>\n'
     '</resources>\n',
     encoding="utf-8",
 )
@@ -53,8 +53,8 @@ glyph.write_text(
 # Replace the upstream wordmark in the actual launcher UI, not only the Android app label.
 brand_mark = project / "app/src/main/kotlin/net/millida/launcher/ui/BrandMark.kt"
 brand_source = brand_mark.read_text(encoding="utf-8")
-brand_source = brand_source.replace('contentDescription = "Millida"', 'contentDescription = "REALLY CLIENT"')
-brand_source = brand_source.replace('append("MILLIDA")', 'append("REALLY CLIENT")')
+brand_source = brand_source.replace('contentDescription = "Millida"', 'contentDescription = "Frozen"')
+brand_source = brand_source.replace('append("MILLIDA")', 'append("Frozen")')
 brand_mark.write_text(brand_source, encoding="utf-8")
 
 # Localized UI resources can contain the product name too. Update only translation
@@ -63,11 +63,11 @@ translations = project / "app/src/main/assets/i18n"
 if translations.is_dir():
     for translation in translations.glob("*.json"):
         text = translation.read_text(encoding="utf-8")
-        updated = re.sub(r"(?i)\bMillida\b", "REALLY CLIENT", text)
+        updated = re.sub(r"(?i)\bMillida\b", "Frozen", text)
         if updated != text:
             translation.write_text(updated, encoding="utf-8")
 
-print("Applied REALLY CLIENT branding to the app label, in-app wordmark, translations, application ID, Ice Blue accent, and launcher icon.")
+print("Applied Frozen branding to the app label, in-app wordmark, translations, application ID, Ice Blue accent, and launcher icon.")
 
 
 # Add the first native REALLY VISUALS panel to the launcher. These are saved
