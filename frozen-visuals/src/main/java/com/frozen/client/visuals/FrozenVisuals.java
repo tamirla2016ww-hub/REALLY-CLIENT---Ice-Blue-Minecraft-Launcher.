@@ -1,10 +1,13 @@
 package com.frozen.client.visuals;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -13,8 +16,13 @@ import net.minecraft.resources.Identifier;
 public final class FrozenVisuals implements ClientModInitializer {
     private static final int ICE = 0xFF79DFFF;
     private static final int PANEL = 0xB8102238;
+    private static final long CPS_WINDOW_MS = 1_000L;
     private static boolean hudEnabled = true;
     private static boolean crosshairEnabled = true;
+    private static boolean wasAttackDown;
+    private static boolean wasUseDown;
+    private static final Deque<Long> attackClicks = new ArrayDeque<>();
+    private static final Deque<Long> useClicks = new ArrayDeque<>();
 
     private static KeyMapping toggleHud;
     private static KeyMapping toggleCrosshair;
@@ -41,17 +49,33 @@ public final class FrozenVisuals implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (toggleHud.consumeClick()) hudEnabled = !hudEnabled;
             while (toggleCrosshair.consumeClick()) crosshairEnabled = !crosshairEnabled;
+
+            long now = System.currentTimeMillis();
+            boolean attackDown = client.player != null && client.options.keyAttack.isDown();
+            boolean useDown = client.player != null && client.options.keyUse.isDown();
+            if (attackDown && !wasAttackDown) attackClicks.addLast(now);
+            if (useDown && !wasUseDown) useClicks.addLast(now);
+            wasAttackDown = attackDown;
+            wasUseDown = useDown;
+            pruneClicks(attackClicks, now);
+            pruneClicks(useClicks, now);
         });
 
         HudElementRegistry.attachElementBefore(
-                net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.CHAT,
+                VanillaHudElements.CHAT,
                 Identifier.fromNamespaceAndPath("frozen_visuals", "keystrokes"),
                 FrozenVisuals::renderHud
         );
         HudElementRegistry.replaceElement(
-                net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.CROSSHAIR,
+                VanillaHudElements.CROSSHAIR,
                 ignored -> FrozenVisuals::renderCrosshair
         );
+    }
+
+    private static void pruneClicks(Deque<Long> clicks, long now) {
+        while (!clicks.isEmpty() && now - clicks.peekFirst() >= CPS_WINDOW_MS) {
+            clicks.removeFirst();
+        }
     }
 
     private static void renderHud(GuiGraphics graphics, net.minecraft.client.DeltaTracker tickCounter) {
@@ -60,7 +84,7 @@ public final class FrozenVisuals implements ClientModInitializer {
 
         int x = 8;
         int y = 8;
-        graphics.fill(x, y, x + 112, y + 48, PANEL);
+        graphics.fill(x, y, x + 112, y + 60, PANEL);
         graphics.fill(x, y, x + 112, y + 2, ICE);
         graphics.drawString(client.font, "FROZEN", x + 7, y + 6, ICE, true);
         graphics.drawString(client.font, "FPS " + client.getFps(), x + 68, y + 6, 0xFFFFFFFF, true);
@@ -69,6 +93,14 @@ public final class FrozenVisuals implements ClientModInitializer {
         drawKey(graphics, client, "A", x + 23, y + 31, client.options.keyLeft.isDown());
         drawKey(graphics, client, "S", x + 46, y + 31, client.options.keyDown.isDown());
         drawKey(graphics, client, "D", x + 69, y + 31, client.options.keyRight.isDown());
+        graphics.drawString(
+                client.font,
+                "CPS L:" + attackClicks.size() + " R:" + useClicks.size(),
+                x + 7,
+                y + 46,
+                0xFFFFFFFF,
+                true
+        );
     }
 
     private static void drawKey(GuiGraphics graphics, Minecraft client, String label, int x, int y, boolean down) {
@@ -80,7 +112,7 @@ public final class FrozenVisuals implements ClientModInitializer {
     private static void renderCrosshair(GuiGraphics graphics, net.minecraft.client.DeltaTracker tickCounter) {
         Minecraft client = Minecraft.getInstance();
         if (!crosshairEnabled || client.player == null || client.options.hideGui
-                || client.options.getCameraType().isFirstPerson() == false) return;
+                || !client.options.getCameraType().isFirstPerson()) return;
 
         int cx = client.getWindow().getGuiScaledWidth() / 2;
         int cy = client.getWindow().getGuiScaledHeight() / 2;
