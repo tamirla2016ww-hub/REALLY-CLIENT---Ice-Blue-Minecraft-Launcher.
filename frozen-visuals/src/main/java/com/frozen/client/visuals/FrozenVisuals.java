@@ -24,7 +24,8 @@ public final class FrozenVisuals implements ClientModInitializer {
     private static final long CPS_WINDOW_MS = 1_000L;
     private static boolean hudEnabled = true;
     private static boolean crosshairEnabled = true;
-    private static boolean statsEnabled = true;
+    private static boolean cpsEnabled = true;
+    private static boolean vitalsEnabled = true;
     private static boolean keystrokesEnabled = true;
     private static boolean wasAttackDown;
     private static boolean wasUseDown;
@@ -34,6 +35,7 @@ public final class FrozenVisuals implements ClientModInitializer {
     private static KeyMapping toggleHud;
     private static KeyMapping toggleCrosshair;
     private static KeyMapping toggleStats;
+    private static KeyMapping toggleVitals;
     private static KeyMapping toggleKeystrokes;
     private static final Path CONFIG_FILE = FabricLoader.getInstance().getConfigDir().resolve("frozen_visuals.properties");
 
@@ -68,12 +70,19 @@ public final class FrozenVisuals implements ClientModInitializer {
                 InputConstants.KEY_F5,
                 category
         ));
+        toggleVitals = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.frozen_visuals.toggle_vitals",
+                InputConstants.Type.KEYSYM,
+                InputConstants.KEY_F4,
+                category
+        ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             boolean changed = false;
             while (toggleHud.consumeClick()) { hudEnabled = !hudEnabled; changed = true; }
             while (toggleCrosshair.consumeClick()) { crosshairEnabled = !crosshairEnabled; changed = true; }
-            while (toggleStats.consumeClick()) { statsEnabled = !statsEnabled; changed = true; }
+            while (toggleStats.consumeClick()) { cpsEnabled = !cpsEnabled; changed = true; }
+            while (toggleVitals.consumeClick()) { vitalsEnabled = !vitalsEnabled; changed = true; }
             while (toggleKeystrokes.consumeClick()) { keystrokesEnabled = !keystrokesEnabled; changed = true; }
             if (changed) saveConfig();
 
@@ -106,7 +115,9 @@ public final class FrozenVisuals implements ClientModInitializer {
             properties.load(reader);
             hudEnabled = Boolean.parseBoolean(properties.getProperty("hud", "true"));
             crosshairEnabled = Boolean.parseBoolean(properties.getProperty("crosshair", "true"));
-            statsEnabled = Boolean.parseBoolean(properties.getProperty("stats", "true"));
+            boolean legacyStats = Boolean.parseBoolean(properties.getProperty("stats", "true"));
+            cpsEnabled = Boolean.parseBoolean(properties.getProperty("cps", Boolean.toString(legacyStats)));
+            vitalsEnabled = Boolean.parseBoolean(properties.getProperty("vitals", Boolean.toString(legacyStats)));
             keystrokesEnabled = Boolean.parseBoolean(properties.getProperty("keystrokes", "true"));
         } catch (IOException exception) {
             System.err.println("[Frozen Visuals] Could not read config: " + exception.getMessage());
@@ -117,7 +128,8 @@ public final class FrozenVisuals implements ClientModInitializer {
         Properties properties = new Properties();
         properties.setProperty("hud", Boolean.toString(hudEnabled));
         properties.setProperty("crosshair", Boolean.toString(crosshairEnabled));
-        properties.setProperty("stats", Boolean.toString(statsEnabled));
+        properties.setProperty("cps", Boolean.toString(cpsEnabled));
+        properties.setProperty("vitals", Boolean.toString(vitalsEnabled));
         properties.setProperty("keystrokes", Boolean.toString(keystrokesEnabled));
         try {
             Files.createDirectories(CONFIG_FILE.getParent());
@@ -141,7 +153,7 @@ public final class FrozenVisuals implements ClientModInitializer {
 
         int x = 8;
         int y = 8;
-        int height = 18 + (keystrokesEnabled ? 28 : 0) + (statsEnabled ? 30 : 0);
+        int height = 18 + (keystrokesEnabled ? 28 : 0) + (cpsEnabled ? 14 : 0) + (vitalsEnabled ? 14 : 0);
         graphics.fill(x, y, x + 112, y + height, PANEL);
         graphics.fill(x, y, x + 112, y + 2, ICE);
         graphics.drawString(client.font, "FROZEN", x + 7, y + 6, ICE, true);
@@ -155,23 +167,15 @@ public final class FrozenVisuals implements ClientModInitializer {
             drawKey(graphics, client, "D", x + 69, nextY + 12, client.options.keyRight.isDown());
             nextY += 28;
         }
-        if (statsEnabled) {
-            graphics.drawString(
-                    client.font,
-                    "CPS L:" + attackClicks.size() + " R:" + useClicks.size(),
-                    x + 7,
-                    nextY,
-                    0xFFFFFFFF,
-                    true
-            );
-            graphics.drawString(
-                    client.font,
+        if (cpsEnabled) {
+            graphics.drawString(client.font, "CPS L:" + attackClicks.size() + " R:" + useClicks.size(),
+                    x + 7, nextY, 0xFFFFFFFF, true);
+            nextY += 14;
+        }
+        if (vitalsEnabled) {
+            graphics.drawString(client.font,
                     "HP " + Math.round(client.player.getHealth()) + "  ARM " + client.player.getArmorValue(),
-                    x + 7,
-                    nextY + 12,
-                    0xFFFFFFFF,
-                    true
-            );
+                    x + 7, nextY, 0xFFFFFFFF, true);
         }
     }
 
