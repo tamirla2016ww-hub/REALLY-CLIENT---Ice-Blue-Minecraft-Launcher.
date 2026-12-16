@@ -90,6 +90,22 @@ if translations.is_dir():
 
 print("Applied Frozen branding to the app label, in-app wordmark, translations, application ID, Ice Blue accent, and launcher icon.")
 
+# Give the two game-account choices Frozen wording while preserving the
+# upstream Microsoft OAuth and offline-authentication implementations.
+account_screen = project / "app/src/main/kotlin/net/millida/launcher/ui/AccountScreen.kt"
+account_source = account_screen.read_text(encoding="utf-8")
+account_replacements = {
+    'tr("Лицензия")': 'tr("Microsoft")',
+    'tr("Офлайн")': 'tr("Войти по нику")',
+    'tr("нет Realms и нет лицензионных серверов")': 'tr("Офлайн-режим: без Realms и проверки лицензии")',
+}
+for old_text, new_text in account_replacements.items():
+    if old_text not in account_source:
+        raise SystemExit(f"Could not find account choice label: {old_text}")
+    account_source = account_source.replace(old_text, new_text, 1)
+account_screen.write_text(account_source, encoding="utf-8")
+print("Applied Frozen labels to the Microsoft and offline nickname account choices.")
+
 
 # Add the first native FROZEN VISUALS panel to the launcher. These are saved
 # preferences for the upcoming in-game client module; they are not advertised
