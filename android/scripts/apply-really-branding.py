@@ -265,6 +265,43 @@ for old_text, new_text in account_replacements.items():
 account_screen.write_text(account_source, encoding="utf-8")
 print("Applied Frozen labels to the Microsoft and offline nickname account choices.")
 
+# Skip the upstream first-run slideshow and startup guide entirely. Frozen will
+# provide its own optional help/tutorial later; the player should land directly
+# on the Frozen dashboard without Millida onboarding or welcome overlays.
+launcher_model = project / "app/src/main/kotlin/net/millida/launcher/LauncherViewModel.kt"
+launcher_model_source = launcher_model.read_text(encoding="utf-8")
+old_onboarding = "onboarding = !prefs.onboardingDone,"
+if old_onboarding not in launcher_model_source:
+    raise SystemExit("Could not find first-run onboarding state")
+launcher_model_source = launcher_model_source.replace(old_onboarding, "onboarding = false,", 1)
+launcher_model.write_text(launcher_model_source, encoding="utf-8")
+
+main_activity = project / "app/src/main/kotlin/net/millida/launcher/MainActivity.kt"
+main_activity_source = main_activity.read_text(encoding="utf-8")
+main_activity_source = main_activity_source.replace("                                AmbientLayer(state, model)\\n", "", 1)
+onboarding_block = """                                if (state.onboarding) {
+                                    val supportState by model.support.state.collectAsState()
+                                    Onboarding(
+                                        state.bundledRuntime,
+                                        onDone = model::finishOnboarding,
+                                        onTour = {
+                                            model.finishOnboarding()
+                                            model.ambient.startTour()
+                                        },
+                                        stats = supportState.anonymousStats,
+                                        onStats = model.support::setAnonymousStats,
+                                        onAnswers = model::sendSurvey,
+                                    )
+                                    if (modals.layers.isEmpty()) ToastHost(state, model, barShown = false, atTop = false)
+                                }
+"""
+if onboarding_block not in main_activity_source:
+    raise SystemExit("Could not find first-run onboarding UI block")
+main_activity_source = main_activity_source.replace(onboarding_block, "", 1)
+main_activity_source = main_activity_source.replace("                                if (!state.onboarding && state.releaseNotes == null) ShopWelcome(model)\\n", "", 1)
+main_activity.write_text(main_activity_source, encoding="utf-8")
+print("Removed Millida first-run slideshow, welcome splash, lobby tour, and shop welcome prompt; Frozen opens its own dashboard directly.")
+
 
 # Add the first native FROZEN VISUALS panel to the launcher. These are saved
 # preferences for the upcoming in-game client module; they are not advertised
