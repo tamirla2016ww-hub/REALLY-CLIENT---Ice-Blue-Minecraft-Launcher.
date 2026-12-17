@@ -29,6 +29,7 @@ public final class FrozenVisuals implements ClientModInitializer {
     private static final float[] HUD_SCALES = {0.75f, 1.0f, 1.25f};
     private static final long CPS_WINDOW_MS = 1_000L;
     private static boolean hudEnabled = true;
+    private static boolean targetHudEnabled = true;
     private static boolean crosshairEnabled = true;
     private static boolean cpsEnabled = true;
     private static boolean vitalsEnabled = true;
@@ -286,6 +287,7 @@ public final class FrozenVisuals implements ClientModInitializer {
     static boolean getOption(String option) {
         return switch (option) {
             case "hud" -> hudEnabled;
+            case "target_hud" -> targetHudEnabled;
             case "crosshair" -> crosshairEnabled;
             case "cps" -> cpsEnabled;
             case "vitals" -> vitalsEnabled;
@@ -309,6 +311,7 @@ public final class FrozenVisuals implements ClientModInitializer {
     static void setOption(String option, boolean value) {
         switch (option) {
             case "hud" -> hudEnabled = value;
+            case "target_hud" -> targetHudEnabled = value;
             case "crosshair" -> crosshairEnabled = value;
             case "cps" -> cpsEnabled = value;
             case "vitals" -> vitalsEnabled = value;
@@ -446,6 +449,7 @@ public final class FrozenVisuals implements ClientModInitializer {
         try (var reader = Files.newBufferedReader(CONFIG_FILE)) {
             properties.load(reader);
             hudEnabled = Boolean.parseBoolean(properties.getProperty("hud", "true"));
+            targetHudEnabled = Boolean.parseBoolean(properties.getProperty("target_hud", "true"));
             crosshairEnabled = Boolean.parseBoolean(properties.getProperty("crosshair", "true"));
             boolean legacyStats = Boolean.parseBoolean(properties.getProperty("stats", "true"));
             cpsEnabled = Boolean.parseBoolean(properties.getProperty("cps", Boolean.toString(legacyStats)));
@@ -499,6 +503,7 @@ public final class FrozenVisuals implements ClientModInitializer {
     private static void saveConfig() {
         Properties properties = new Properties();
         properties.setProperty("hud", Boolean.toString(hudEnabled));
+        properties.setProperty("target_hud", Boolean.toString(targetHudEnabled));
         properties.setProperty("crosshair", Boolean.toString(crosshairEnabled));
         properties.setProperty("cps", Boolean.toString(cpsEnabled));
         properties.setProperty("vitals", Boolean.toString(vitalsEnabled));
@@ -601,7 +606,9 @@ public final class FrozenVisuals implements ClientModInitializer {
 
     private static void renderHud(GuiGraphics graphics, net.minecraft.client.DeltaTracker tickCounter) {
         Minecraft client = Minecraft.getInstance();
-        if (!hudEnabled || client.player == null || client.options.hideGui) return;
+        if (client.player == null || client.options.hideGui) return;
+        renderTargetHud(graphics, client);
+        if (!hudEnabled) return;
 
         graphics.pose().pushMatrix();
         float scale = HUD_SCALES[hudScaleLevel];
@@ -685,6 +692,7 @@ public final class FrozenVisuals implements ClientModInitializer {
         if (arrayListEnabled) {
             java.util.List<String> modules = new java.util.ArrayList<>();
             if (hudEnabled) modules.add("HUD");
+            if (targetHudEnabled) modules.add("TARGET HUD");
             if (crosshairEnabled) modules.add("CROSSHAIR");
             if (cpsEnabled) modules.add("CPS");
             if (vitalsEnabled) modules.add("VITALS");
@@ -713,6 +721,29 @@ public final class FrozenVisuals implements ClientModInitializer {
             }
         }
         graphics.pose().popMatrix();
+    }
+
+    private static void renderTargetHud(GuiGraphics graphics, Minecraft client) {
+        if (!targetHudEnabled || !(client.crosshairPickEntity instanceof net.minecraft.world.entity.LivingEntity target)
+                || !target.isAlive()) return;
+
+        int screenWidth = client.getWindow().getGuiScaledWidth();
+        int x = (screenWidth - 166) / 2;
+        int y = 42;
+        int healthColor = 0xFF65D8FF;
+        float maxHealth = Math.max(1.0F, target.getMaxHealth());
+        float health = Math.max(0.0F, Math.min(maxHealth, target.getHealth()));
+        int barWidth = Math.round(146.0F * health / maxHealth);
+
+        graphics.fill(x - 1, y - 1, x + 167, y + 43, 0xFF43CFFF);
+        graphics.fill(x, y, x + 166, y + 42, 0xE609192B);
+        graphics.fill(x, y, x + 166, y + 3, 0xFF83E6FF);
+        graphics.drawString(client.font, target.getDisplayName(), x + 9, y + 7, 0xFFEAF9FF, true);
+        String healthText = String.format(java.util.Locale.ROOT, "%.1f / %.1f HP", health, maxHealth);
+        int textWidth = client.font.width(healthText);
+        graphics.drawString(client.font, healthText, x + 157 - textWidth, y + 21, 0xFFBCEEFF, false);
+        graphics.fill(x + 9, y + 34, x + 157, y + 38, 0xFF243C50);
+        if (barWidth > 0) graphics.fill(x + 9, y + 34, x + 9 + barWidth, y + 38, healthColor);
     }
 
     private static void drawKey(GuiGraphics graphics, Minecraft client, String key, int x, int y, boolean pressed) {
