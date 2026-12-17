@@ -8,6 +8,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 
+// Frozen's centered, touch-friendly ice-blue visual control panel.
 public final class FrozenVisualsScreen extends Screen {
     private static final String[][] TABS = {
             {"visuals", "screen.frozen_visuals.tab.visuals"},
