@@ -22,6 +22,8 @@ Offline nickname mode does not verify ownership of Minecraft and does not grant 
 
 The Frozen build removes the mandatory Millida sign-in gate and routes the Play button to Minecraft account selection. Microsoft OAuth and offline nickname login remain separate Minecraft account methods.
 
+On first launch, choose Microsoft or create an offline nickname. No Millida account or Millida Launcher confirmation is needed.
+
 ## Important
 
 The visual switches in the launcher are currently saved preferences only. They are not yet synchronized with the in-game mod. The Fabric mod and Android APK must pass their build workflows before release artifacts are provided. The mod has not yet been verified in a live Minecraft session.
