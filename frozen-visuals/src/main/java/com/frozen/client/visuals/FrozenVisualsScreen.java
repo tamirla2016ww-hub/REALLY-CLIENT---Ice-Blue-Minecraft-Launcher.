@@ -15,7 +15,8 @@ public final class FrozenVisualsScreen extends Screen {
             {"utilities", "screen.frozen_visuals.tab.utilities"},
             {"markers", "screen.frozen_visuals.tab.markers"},
             {"configs", "screen.frozen_visuals.tab.configs"},
-            {"binds", "screen.frozen_visuals.tab.binds"}
+            {"binds", "screen.frozen_visuals.tab.binds"},
+            {"emotes", "ЭМОЦИИ"}
     };
 
     private static final String[][] OPTIONS = {
@@ -70,6 +71,43 @@ public final class FrozenVisualsScreen extends Screen {
                     .bounds(x, tabY, tabWidth, 22).build());
         }
 
+        if (selectedTab.equals("emotes")) {
+            int y = tabY + 38;
+            int gapY = 31;
+            String[][] dances = {
+                    {"Victory", "Танец: Victory"},
+                    {"Robot", "Танец: Robot"},
+                    {"Funny", "Танец: Funny"},
+                    {"Breakdance", "Танец: Breakdance"}
+            };
+            for (int i = 0; i < dances.length; i++) {
+                final String dance = dances[i][0];
+                int col = i % 2;
+                int row = i / 2;
+                addRenderableWidget(Button.builder(Component.literal(dances[i][1]),
+                        button -> FrozenVisuals.selectEmote("dance", dance))
+                        .bounds(innerLeft + col * (innerWidth / 2 + 3), y + row * gapY, (innerWidth - 6) / 2, 24).build());
+            }
+            int sprayY = y + 2 * gapY + 8;
+            String[][] sprays = {
+                    {"Crown", "Спрей: Корона"},
+                    {"Snowflake", "Спрей: Снежинка"},
+                    {"Skull", "Спрей: Череп"},
+                    {"GG", "Спрей: GG"}
+            };
+            for (int i = 0; i < sprays.length; i++) {
+                final String spray = sprays[i][0];
+                int col = i % 2;
+                int row = i / 2;
+                addRenderableWidget(Button.builder(Component.literal(sprays[i][1]),
+                        button -> FrozenVisuals.selectEmote("spray", spray))
+                        .bounds(innerLeft + col * (innerWidth / 2 + 3), sprayY + row * gapY, (innerWidth - 6) / 2, 24).build());
+            }
+            addRenderableWidget(Button.builder(Component.literal("Остановить танец"),
+                    button -> FrozenVisuals.stopEmote())
+                    .bounds(innerLeft, sprayY + 2 * gapY + 5, innerWidth, 23).build());
+        }
+
         if (selectedTab.equals("binds")) {
             int y = tabY + 36;
             int rowGap = 34;
@@ -109,6 +147,7 @@ public final class FrozenVisualsScreen extends Screen {
         for (String[] option : OPTIONS) {
             if (option[2].equals(selectedTab)) visible.add(option);
         }
+        if (selectedTab.equals("emotes")) visible.clear();
         if (selectedTab.equals("binds")) visible.clear();
 
         int columns = panelWidth >= 350 ? 2 : 1;
