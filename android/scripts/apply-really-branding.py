@@ -1187,16 +1187,15 @@ phone_home.write_text(phone_source, encoding="utf-8")
 
 home_screen = project / "app/src/main/kotlin/net/millida/launcher/ui/HomeScreen.kt"
 home_source = home_screen.read_text(encoding="utf-8")
+phone_call = home_source.find("FrozenPhoneHome(")
 anchor = '            onCharacter = { model.open(Screen.SKINS) },\n'
-if anchor not in home_source:
-    raise SystemExit("Could not find Frozen phone character action")
-home_source = home_source.replace(
-    anchor,
-    anchor + '            onAccounts = { model.open(Screen.ACCOUNT) },\n',
-    1,
-)
+anchor_at = home_source.find(anchor, phone_call)
+if phone_call < 0 or anchor_at < 0:
+    raise SystemExit("Could not find the FrozenPhoneHome character action")
+insert_at = anchor_at + len(anchor)
+home_source = home_source[:insert_at] + '            onAccounts = { model.open(Screen.ACCOUNT) },\n' + home_source[insert_at:]
 home_screen.write_text(home_source, encoding="utf-8")
-print("Connected the Frozen home account icon to the real account manager (add, switch, remove).")
+print("Connected the Frozen phone account icon to the real account manager (add, switch, remove).")
 
 
 # Remove promotional server banner images from the server directory.
