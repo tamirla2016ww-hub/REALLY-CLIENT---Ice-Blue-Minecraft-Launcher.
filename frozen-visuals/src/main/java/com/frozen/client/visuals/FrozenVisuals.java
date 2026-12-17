@@ -35,6 +35,7 @@ public final class FrozenVisuals implements ClientModInitializer {
     private static boolean pingEnabled = true;
     private static boolean effectsEnabled = true;
     private static boolean fpsBoostEnabled;
+    private static boolean fpsBoostNeedsApply;
     private static CloudStatus previousClouds;
     private static boolean previousEntityShadows;
     private static int previousRenderDistance;
@@ -139,6 +140,10 @@ public final class FrozenVisuals implements ClientModInitializer {
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (fpsBoostNeedsApply && client.player != null) {
+                fpsBoostNeedsApply = false;
+                setFpsBoostEnabled(true);
+            }
             while (openMenu.consumeClick()) {
                 if (client.screen == null) client.setScreen(new FrozenVisualsScreen());
             }
@@ -234,6 +239,7 @@ public final class FrozenVisuals implements ClientModInitializer {
             if (previousSimulationDistance > 0) client.options.simulationDistance().set(previousSimulationDistance);
         }
         fpsBoostEnabled = enabled;
+        saveConfig();
     }
 
     private static void loadConfig() {
@@ -253,6 +259,8 @@ public final class FrozenVisuals implements ClientModInitializer {
             saturationEnabled = Boolean.parseBoolean(properties.getProperty("saturation", "true"));
             pingEnabled = Boolean.parseBoolean(properties.getProperty("ping", "true"));
             effectsEnabled = Boolean.parseBoolean(properties.getProperty("effects", "true"));
+            fpsBoostEnabled = Boolean.parseBoolean(properties.getProperty("fps_boost", "false"));
+            fpsBoostNeedsApply = fpsBoostEnabled;
         } catch (IOException exception) {
             System.err.println("[Frozen Visuals] Could not read config: " + exception.getMessage());
         }
@@ -271,6 +279,7 @@ public final class FrozenVisuals implements ClientModInitializer {
         properties.setProperty("saturation", Boolean.toString(saturationEnabled));
         properties.setProperty("ping", Boolean.toString(pingEnabled));
         properties.setProperty("effects", Boolean.toString(effectsEnabled));
+        properties.setProperty("fps_boost", Boolean.toString(fpsBoostEnabled));
         try {
             Files.createDirectories(CONFIG_FILE.getParent());
             try (var writer = Files.newBufferedWriter(CONFIG_FILE)) {
