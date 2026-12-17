@@ -39,6 +39,7 @@ public final class FrozenVisuals implements ClientModInitializer {
     private static boolean pingEnabled = true;
     private static boolean effectsEnabled = true;
     private static boolean iceTrailEnabled = true;
+    private static boolean swordTrailEnabled = true;
     private static boolean sprayEnabled = true;
     private static boolean arrayListEnabled = true;
     private static int cosmeticTick;
@@ -231,7 +232,10 @@ public final class FrozenVisuals implements ClientModInitializer {
             long now = System.currentTimeMillis();
             boolean attackDown = client.player != null && client.options.keyAttack.isDown();
             boolean useDown = client.player != null && client.options.keyUse.isDown();
-            if (attackDown && !wasAttackDown) attackClicks.addLast(now);
+            if (attackDown && !wasAttackDown) {
+                attackClicks.addLast(now);
+                if (swordTrailEnabled && client.player != null && client.level != null) spawnSwordTrail(client);
+            }
             if (useDown && !wasUseDown) useClicks.addLast(now);
             wasAttackDown = attackDown;
             wasUseDown = useDown;
@@ -265,6 +269,7 @@ public final class FrozenVisuals implements ClientModInitializer {
             case "effects" -> effectsEnabled;
             case "fps_boost" -> fpsBoostEnabled;
             case "ice_trail" -> iceTrailEnabled;
+            case "sword_trail" -> swordTrailEnabled;
             case "spray" -> sprayEnabled;
             case "arraylist" -> arrayListEnabled;
             default -> false;
@@ -286,6 +291,7 @@ public final class FrozenVisuals implements ClientModInitializer {
             case "effects" -> effectsEnabled = value;
             case "fps_boost" -> { setFpsBoostEnabled(value); return; }
             case "ice_trail" -> iceTrailEnabled = value;
+            case "sword_trail" -> swordTrailEnabled = value;
             case "spray" -> sprayEnabled = value;
             case "arraylist" -> arrayListEnabled = value;
             default -> { return; }
@@ -412,6 +418,7 @@ public final class FrozenVisuals implements ClientModInitializer {
             pingEnabled = Boolean.parseBoolean(properties.getProperty("ping", "true"));
             effectsEnabled = Boolean.parseBoolean(properties.getProperty("effects", "true"));
             iceTrailEnabled = Boolean.parseBoolean(properties.getProperty("ice_trail", "true"));
+            swordTrailEnabled = Boolean.parseBoolean(properties.getProperty("sword_trail", "true"));
             sprayEnabled = Boolean.parseBoolean(properties.getProperty("spray", "true"));
             arrayListEnabled = Boolean.parseBoolean(properties.getProperty("arraylist", "true"));
             applyThemeWithoutSaving(properties.getProperty("theme", "ice"));
@@ -458,6 +465,7 @@ public final class FrozenVisuals implements ClientModInitializer {
         properties.setProperty("ping", Boolean.toString(pingEnabled));
         properties.setProperty("effects", Boolean.toString(effectsEnabled));
         properties.setProperty("ice_trail", Boolean.toString(iceTrailEnabled));
+        properties.setProperty("sword_trail", Boolean.toString(swordTrailEnabled));
         properties.setProperty("spray", Boolean.toString(sprayEnabled));
         properties.setProperty("arraylist", Boolean.toString(arrayListEnabled));
         properties.setProperty("theme", activeTheme);
@@ -473,6 +481,26 @@ public final class FrozenVisuals implements ClientModInitializer {
         }
     }
 
+
+    private static void spawnSwordTrail(Minecraft client) {
+        if (client.player == null || client.level == null) return;
+        var look = client.player.getLookAngle();
+        double baseX = client.player.getX() + look.x * 0.72;
+        double baseY = client.player.getY() + 1.05 + look.y * 0.35;
+        double baseZ = client.player.getZ() + look.z * 0.72;
+        double sideX = -look.z;
+        double sideZ = look.x;
+        for (int i = 0; i < 7; i++) {
+            double angle = -1.15 + (2.30 * i / 6.0);
+            double offset = Math.sin(angle) * 0.42;
+            double lift = Math.cos(angle) * 0.12;
+            client.level.addParticle(ParticleTypes.SNOWFLAKE,
+                    baseX + sideX * offset,
+                    baseY + lift + Math.abs(offset) * 0.12,
+                    baseZ + sideZ * offset,
+                    sideX * 0.012, 0.018, sideZ * 0.012);
+        }
+    }
 
     private static void spawnSpray(Minecraft client) {
         if (client.player == null || client.level == null) return;
@@ -582,7 +610,8 @@ public final class FrozenVisuals implements ClientModInitializer {
         if (saturationEnabled) modules.add("SATURATION");
         if (pingEnabled) modules.add("PING");
         if (effectsEnabled) modules.add("POTIONS");
-        if (iceTrailEnabled) modules.add("ICE TRAIL");
+        if (iceTrailEnabled) modules.add("PLAYER TRAIL");
+        if (swordTrailEnabled) modules.add("SWORD TRAIL");
         if (sprayEnabled) modules.add("SNOW SPRAY");
         if (fpsBoostEnabled) modules.add("FPS BOOST");
         int right = client.getWindow().getGuiScaledWidth() - 8;
