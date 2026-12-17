@@ -405,23 +405,24 @@ imports = [
     "import androidx.activity.result.contract.ActivityResultContracts",
     "import androidx.documentfile.provider.DocumentFile",
     "import kotlinx.coroutines.launch",
+    "import androidx.compose.runtime.rememberCoroutineScope",
 ]
 for import_line in imports:
     if import_line not in more_source:
-        marker = "package net.millida.launcher.ui\\n"
+        marker = "package net.millida.launcher.ui\n"
         if marker not in more_source:
             raise SystemExit("Could not locate MoreScreen package declaration")
-        more_source = more_source.replace(marker, marker + "\\n" + import_line, 1)
+        more_source = more_source.replace(marker, marker + "\n" + import_line, 1)
 
-state_marker = '    var newsOpen by remember { mutableStateOf(false) }\\n'
+state_marker = '    var newsOpen by remember { mutableStateOf(false) }\n'
 if state_marker not in more_source:
     raise SystemExit("Could not locate MoreScreen news state for mod transfer integration")
 if "var modTransferOpen by remember" not in more_source:
     more_source = more_source.replace(
         state_marker,
         state_marker
-        + '    var modTransferOpen by remember { mutableStateOf(false) }\\n'
-        + '    if (modTransferOpen) FrozenModTransferSheet(onDismiss = { modTransferOpen = false })\\n',
+        + '    var modTransferOpen by remember { mutableStateOf(false) }\n'
+        + '    if (modTransferOpen) FrozenModTransferSheet(onDismiss = { modTransferOpen = false })\n',
         1,
     )
 
@@ -493,7 +494,7 @@ private fun FrozenModTransferSheet(onDismiss: () -> Unit) {
         MListRow(
             title = tr("1. Исходная папка mods"),
             subtitle = if (sourceUri == null) tr("Не выбрана") else tr("Папка выбрана ✓"),
-            icon = MIcons.folder,
+            icon = MIcons.chest,
             onClick = { sourcePicker.launch(null) },
         )
         MListRow(
