@@ -95,6 +95,9 @@ public final class FrozenVisualsScreen extends Screen {
             addRenderableWidget(Button.builder(themeLabel("nature", "screen.frozen_visuals.theme.nature"),
                     button -> { FrozenVisuals.applyTheme("nature"); rebuildWidgets(); })
                     .bounds(innerLeft + (themeWidth + themeGap) * 2, themeY, themeWidth, 26).build());
+            addRenderableWidget(Button.builder(hudScaleLabel(),
+                    button -> { FrozenVisuals.setHudScaleLevel((FrozenVisuals.getHudScaleLevel() + 1) % 3); button.setMessage(hudScaleLabel()); })
+                    .bounds(innerLeft, themeY + 34, innerWidth, 25).build());
         }
 
         List<String[]> visible = new ArrayList<>();
@@ -126,6 +129,11 @@ public final class FrozenVisualsScreen extends Screen {
 
         addRenderableWidget(Button.builder(Component.translatable("screen.frozen_visuals.done"), button -> onClose())
                 .bounds(panelLeft + panelWidth - 94, panelTop + panelHeight - 31, 82, 20).build());
+    }
+
+    private static Component hudScaleLabel() {
+        String[] labels = {"HUD scale: small", "HUD scale: normal", "HUD scale: large"};
+        return Component.literal(labels[FrozenVisuals.getHudScaleLevel()]);
     }
 
     private static Component themeLabel(String theme, String labelKey) {
