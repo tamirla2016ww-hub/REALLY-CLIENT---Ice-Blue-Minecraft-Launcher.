@@ -604,113 +604,123 @@ public final class FrozenVisuals implements ClientModInitializer {
         if (!hudEnabled || client.player == null || client.options.hideGui) return;
 
         graphics.pose().pushMatrix();
-        float hudScale = HUD_SCALES[hudScaleLevel];
-        graphics.pose().scale(hudScale, hudScale);
+        float scale = HUD_SCALES[hudScaleLevel];
+        graphics.pose().scale(scale, scale);
         int x = hudX;
         int y = hudY;
-        int height = 18 + (keystrokesEnabled ? 28 : 0) + (cpsEnabled ? 14 : 0) + (vitalsEnabled ? 14 : 0) + (coordinatesEnabled ? 14 : 0) + (directionEnabled ? 14 : 0) + (hungerEnabled ? 14 : 0) + (saturationEnabled ? 14 : 0) + (pingEnabled ? 14 : 0) + (effectsEnabled ? 14 : 0);
-        int panelWidth = Math.max(112, client.font.width("XYZ -1234567.8 / -1234567.8 / -1234567.8") + 14);
-        panelWidth = Math.min(panelWidth, Math.max(112, client.getWindow().getGuiScaledWidth() - 16));
-        graphics.fill(x, y, x + panelWidth, y + height, PANEL);
-        graphics.fill(x, y, x + panelWidth, y + 2, ICE);
-        graphics.drawString(client.font, "FROZEN", x + 7, y + 6, ICE, true);
-        String fpsText = "FPS " + client.getFps();
-        graphics.drawString(client.font, fpsText, x + panelWidth - client.font.width(fpsText) - 7, y + 6, 0xFFFFFFFF, true);
+        int screenWidth = Math.max(1, (int) (client.getWindow().getGuiScaledWidth() / scale));
+        int panelWidth = Math.min(174, Math.max(150, screenWidth - x - 8));
+        int rowHeight = 15;
+        int rows = (cpsEnabled ? 1 : 0) + (vitalsEnabled ? 1 : 0)
+                + (coordinatesEnabled ? 1 : 0) + (directionEnabled ? 1 : 0)
+                + (hungerEnabled ? 1 : 0) + (saturationEnabled ? 1 : 0)
+                + (pingEnabled ? 1 : 0) + (effectsEnabled ? 1 : 0);
+        int panelHeight = 28 + (keystrokesEnabled ? 39 : 0) + rows * rowHeight + (rows > 0 ? 7 : 0);
 
-        int nextY = y + 19;
+        // Frosted-glass card with a crisp ice edge and a compact title bar.
+        graphics.fill(x - 1, y - 1, x + panelWidth + 1, y + panelHeight + 1, 0xCC63DFFF);
+        graphics.fill(x, y, x + panelWidth, y + panelHeight, 0xD9081728);
+        graphics.fill(x, y, x + panelWidth, y + 3, 0xFF79DFFF);
+        graphics.fill(x, y + 3, x + 2, y + panelHeight, 0xFF277EA8);
+        graphics.fill(x + 7, y + 8, x + 9, y + 20, 0xFF79DFFF);
+        graphics.drawString(client.font, "FROZEN", x + 14, y + 8, 0xFFEAF9FF, true);
+        String fpsText = client.getFps() + " FPS";
+        int fpsWidth = client.font.width(fpsText);
+        graphics.fill(x + panelWidth - fpsWidth - 15, y + 6, x + panelWidth - 6, y + 21, 0xAA15506B);
+        graphics.drawString(client.font, fpsText, x + panelWidth - fpsWidth - 10, y + 9, 0xFF8BE5FF, true);
+        graphics.fill(x + 7, y + 25, x + panelWidth - 7, y + 26, 0x663D83A5);
+
+        int cursorY = y + 31;
         if (keystrokesEnabled) {
-            drawKey(graphics, client, "W", x + 46, nextY, client.options.keyUp.isDown());
-            drawKey(graphics, client, "A", x + 23, nextY + 12, client.options.keyLeft.isDown());
-            drawKey(graphics, client, "S", x + 46, nextY + 12, client.options.keyDown.isDown());
-            drawKey(graphics, client, "D", x + 69, nextY + 12, client.options.keyRight.isDown());
-            nextY += 28;
+            int center = x + panelWidth / 2;
+            drawKey(graphics, client, "W", center - 10, cursorY, client.options.keyUp.isDown());
+            drawKey(graphics, client, "A", center - 33, cursorY + 12, client.options.keyLeft.isDown());
+            drawKey(graphics, client, "S", center - 10, cursorY + 12, client.options.keyDown.isDown());
+            drawKey(graphics, client, "D", center + 13, cursorY + 12, client.options.keyRight.isDown());
+            cursorY += 38;
+            if (rows > 0) graphics.fill(x + 7, cursorY - 1, x + panelWidth - 7, cursorY, 0x553D83A5);
         }
+
         if (cpsEnabled) {
-            graphics.drawString(client.font, "CPS L:" + attackClicks.size() + " R:" + useClicks.size(),
-                    x + 7, nextY, 0xFFFFFFFF, true);
-            nextY += 14;
+            drawHudRow(graphics, client, x, cursorY, panelWidth, "CPS", "L " + attackClicks.size() + "  R " + useClicks.size(), ICE);
+            cursorY += rowHeight;
         }
         if (vitalsEnabled) {
-            graphics.drawString(client.font,
-                    "HP " + Math.round(client.player.getHealth()) + "  ARM " + client.player.getArmorValue(),
-                    x + 7, nextY, 0xFFFFFFFF, true);
-            nextY += 14;
+            drawHudRow(graphics, client, x, cursorY, panelWidth, "HEALTH", Math.round(client.player.getHealth()) + " HP   " + client.player.getArmorValue() + " ARM", 0xFFFFD5E1);
+            cursorY += rowHeight;
         }
         if (coordinatesEnabled) {
-            graphics.drawString(client.font,
-                    String.format(java.util.Locale.ROOT, "XYZ %.1f / %.1f / %.1f",
-                            client.player.getX(), client.player.getY(), client.player.getZ()),
-                    x + 7, nextY, 0xFFFFFFFF, true);
-            nextY += 14;
+            String coords = String.format(java.util.Locale.ROOT, "%.0f  %.0f  %.0f",
+                    client.player.getX(), client.player.getY(), client.player.getZ());
+            drawHudRow(graphics, client, x, cursorY, panelWidth, "XYZ", coords, 0xFFEAF9FF);
+            cursorY += rowHeight;
         }
         if (directionEnabled) {
-            String facing = client.player.getDirection().getName().toUpperCase(java.util.Locale.ROOT);
-            graphics.drawString(client.font, "DIR " + facing, x + 7, nextY, ICE, true);
-            nextY += 14;
+            drawHudRow(graphics, client, x, cursorY, panelWidth, "FACING",
+                    client.player.getDirection().getName().toUpperCase(java.util.Locale.ROOT), ICE);
+            cursorY += rowHeight;
         }
         if (hungerEnabled) {
-            graphics.drawString(client.font,
-                    "FOOD " + client.player.getFoodData().getFoodLevel(),
-                    x + 7, nextY, 0xFFFFFFFF, true);
-            nextY += 14;
+            drawHudRow(graphics, client, x, cursorY, panelWidth, "FOOD",
+                    Integer.toString(client.player.getFoodData().getFoodLevel()), 0xFFFFD58A);
+            cursorY += rowHeight;
         }
         if (saturationEnabled) {
-            graphics.drawString(client.font,
-                    String.format(java.util.Locale.ROOT, "SAT %.1f", client.player.getFoodData().getSaturationLevel()),
-                    x + 7, nextY, ICE, true);
-            nextY += 14;
+            drawHudRow(graphics, client, x, cursorY, panelWidth, "SAT",
+                    String.format(java.util.Locale.ROOT, "%.1f", client.player.getFoodData().getSaturationLevel()), ICE);
+            cursorY += rowHeight;
         }
         if (pingEnabled) {
             var connection = client.getConnection();
-            var playerInfo = connection == null ? null : connection.getPlayerInfo(client.player.getUUID());
-            String pingText = playerInfo == null ? "PING --" : "PING " + playerInfo.getLatency() + " ms";
-            graphics.drawString(client.font, pingText, x + 7, nextY, 0xFFFFFFFF, true);
-            nextY += 14;
+            var info = connection == null ? null : connection.getPlayerInfo(client.player.getUUID());
+            drawHudRow(graphics, client, x, cursorY, panelWidth, "PING",
+                    info == null ? "--" : info.getLatency() + " ms", 0xFF9BE8FF);
+            cursorY += rowHeight;
         }
         if (effectsEnabled) {
-            graphics.drawString(client.font, "EFFECTS " + client.player.getActiveEffects().size(),
-                    x + 7, nextY, ICE, true);
+            drawHudRow(graphics, client, x, cursorY, panelWidth, "EFFECTS",
+                    Integer.toString(client.player.getActiveEffects().size()), 0xFFC5F4D1);
         }
 
-        // Frozen's RV-inspired ArrayList: compact, right-aligned active modules.
         if (arrayListEnabled) {
-        java.util.List<String> modules = new java.util.ArrayList<>();
-        if (hudEnabled) modules.add("HUD");
-        if (crosshairEnabled) modules.add("CROSSHAIR");
-        if (cpsEnabled) modules.add("CPS");
-        if (vitalsEnabled) modules.add("ARMOR HUD");
-        if (keystrokesEnabled) modules.add("KEYSTROKES");
-        if (coordinatesEnabled) modules.add("COORDINATES");
-        if (directionEnabled) modules.add("DIRECTION");
-        if (hungerEnabled) modules.add("FOOD");
-        if (saturationEnabled) modules.add("SATURATION");
-        if (pingEnabled) modules.add("PING");
-        if (effectsEnabled) modules.add("POTIONS");
-        if (iceTrailEnabled) modules.add("PLAYER TRAIL");
-        if (swordTrailEnabled) modules.add("SWORD TRAIL");
-        if (sprayEnabled) modules.add("SNOW SPRAY");
-        if (fpsBoostEnabled) modules.add("FPS BOOST");
-        int listX = arrayListX == 0 ? Math.max(8, client.getWindow().getGuiScaledWidth() - 150) : arrayListX;
-        int listY = arrayListY;
-        for (String module : modules) {
-            String label = module;
-            int textWidth = client.font.width(label);
-            int left = listX;
-            int right = left + textWidth + 12;
-            graphics.fill(left, listY, right, listY + 13, 0xA90B192B);
-            graphics.fill(right - 2, listY, right, listY + 13, ICE);
-            graphics.drawString(client.font, label, left + 5, listY + 3, 0xFFEAF9FF, false);
-            listY += 15;
+            java.util.List<String> modules = new java.util.ArrayList<>();
+            if (hudEnabled) modules.add("HUD");
+            if (crosshairEnabled) modules.add("CROSSHAIR");
+            if (cpsEnabled) modules.add("CPS");
+            if (vitalsEnabled) modules.add("VITALS");
+            if (keystrokesEnabled) modules.add("KEYSTROKES");
+            if (coordinatesEnabled) modules.add("COORDINATES");
+            if (directionEnabled) modules.add("DIRECTION");
+            if (hungerEnabled) modules.add("FOOD");
+            if (saturationEnabled) modules.add("SATURATION");
+            if (pingEnabled) modules.add("PING");
+            if (effectsEnabled) modules.add("EFFECTS");
+            if (iceTrailEnabled) modules.add("PLAYER TRAIL");
+            if (swordTrailEnabled) modules.add("SWORD TRAIL");
+            if (sprayEnabled) modules.add("SNOW SPRAY");
+            if (fpsBoostEnabled) modules.add("FPS BOOST");
+            int listX = arrayListX == 0 ? Math.max(8, screenWidth - 142) : arrayListX;
+            int listY = arrayListY;
+            for (String module : modules) {
+                int textWidth = client.font.width(module);
+                int left = Math.max(0, Math.min(listX, screenWidth - textWidth - 17));
+                int right = left + textWidth + 13;
+                graphics.fill(left, listY, right, listY + 14, 0xC90A1A2B);
+                graphics.fill(right - 2, listY, right, listY + 14, ICE);
+                graphics.fill(left, listY, left + 2, listY + 14, 0xFF277EA8);
+                graphics.drawString(client.font, module, left + 6, listY + 3, 0xFFEAF9FF, false);
+                listY += 16;
+            }
         }
-        }
-
         graphics.pose().popMatrix();
     }
 
-    private static void drawKey(GuiGraphics graphics, Minecraft client, String label, int x, int y, boolean down) {
-        int fill = down ? 0xFF176A91 : 0xFF20364D;
-        graphics.fill(x, y, x + 20, y + 10, fill);
-        graphics.drawString(client.font, label, x + 7, y + 1, down ? 0xFFFFFFFF : ICE, false);
+    private static void drawHudRow(GuiGraphics graphics, Minecraft client, int x, int y,
+                                   int width, String label, String value, int valueColor) {
+        graphics.fill(x + 6, y, x + width - 6, y + 13, 0x552A526A);
+        graphics.drawString(client.font, label, x + 10, y + 3, 0xFF9BBBD0, false);
+        int valueWidth = client.font.width(value);
+        graphics.drawString(client.font, value, x + width - valueWidth - 10, y + 3, valueColor, true);
     }
 
     private static void renderCrosshair(GuiGraphics graphics, net.minecraft.client.DeltaTracker tickCounter) {
