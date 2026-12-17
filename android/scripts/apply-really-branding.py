@@ -153,6 +153,22 @@ launch_source = launch_source.replace(old_missing_account, new_missing_account, 
 launch_model.write_text(launch_source, encoding="utf-8")
 print("Routed all legacy login gates to the Minecraft account picker; Play no longer opens Millida sign-in.")
 
+# Mark the first-run game-account picker as pending so saving an offline nick
+# closes the picker and returns the player to the Frozen lobby.
+old_game_step = '''                    LoginGate.Start.GAME_STEP -> state.update { it.copy(gameStep = true) }
+'''
+new_game_step = '''                    LoginGate.Start.GAME_STEP -> {
+                        prefs.firstRun = FirstRunGameStep.PENDING
+                        state.update { it.copy(gameStep = true) }
+                    }
+'''
+if old_game_step not in launch_source:
+    raise SystemExit("Could not find initial game-account step routing")
+launch_source = launch_source.replace(old_game_step, new_game_step, 1)
+launch_model.write_text(launch_source, encoding="utf-8")
+print("Marked Frozen's first-run Minecraft account selection as pending so it closes after adding a game account.")
+
+
 # Keep the gate contract tests aligned with Frozen's no-Millida startup.
 gate_test = project / "core/src/test/kotlin/net/millida/launcher/core/LoginGateTest.kt"
 if gate_test.is_file():
