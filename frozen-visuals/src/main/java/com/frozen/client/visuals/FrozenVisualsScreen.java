@@ -172,7 +172,11 @@ public final class FrozenVisualsScreen extends Screen {
         graphics.drawCenteredString(font, Component.translatable("screen.frozen_visuals.hint"),
                 this.width / 2, panelTop + 24, 0xFFB8D9EA);
 
-        super.render(graphics, mouseX, mouseY, partialTick);
+        // Screen.render() invokes renderBackground() in this Minecraft version,
+        // which requests blur a second time. Render registered widgets directly.
+        for (var renderable : this.renderables) {
+            renderable.render(graphics, mouseX, mouseY, partialTick);
+        }
     }
 
     @Override
