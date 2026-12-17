@@ -1400,3 +1400,31 @@ if wide_lobby.exists():
     wide_source = wide_source.replace('                        FrozenSmallAction("Играть с друзьями", actions.onParty)\n', '')
     wide_lobby.write_text(wide_source, encoding="utf-8")
 print("Removed Friends and Party navigation from Frozen home and More screens.")
+
+
+# Compatibility repair: the upstream FrozenPhoneHome declaration may have a
+# different whitespace/layout than the first targeted replacement expects.
+# Ensure the callback passed by HomeScreen exists in the actual composable.
+phone_candidates = list(project.rglob("FrozenPhoneHome.kt"))
+if not phone_candidates:
+    raise SystemExit("Could not locate FrozenPhoneHome.kt for account callback repair")
+phone_fixed = False
+for phone_home in phone_candidates:
+    phone_source = phone_home.read_text(encoding="utf-8")
+    if "onAccounts: () -> Unit" in phone_source:
+        phone_fixed = True
+        break
+    import re
+    phone_source, count = re.subn(
+        r"(onCharacter\\s*:\\s*\\(\\)\\s*->\\s*Unit\\s*,?\\s*)(\\n\\s*\\)\\s*\\{)",
+        r"\\1    onAccounts: () -> Unit,\\2",
+        phone_source,
+        count=1,
+    )
+    if count == 1:
+        phone_home.write_text(phone_source, encoding="utf-8")
+        phone_fixed = True
+        break
+if not phone_fixed:
+    raise SystemExit("Could not add onAccounts callback to FrozenPhoneHome composable")
+print("Verified FrozenPhoneHome accepts the account-manager callback used by HomeScreen.")
