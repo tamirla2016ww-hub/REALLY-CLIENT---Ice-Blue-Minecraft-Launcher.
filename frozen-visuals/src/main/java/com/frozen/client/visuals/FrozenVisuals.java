@@ -78,7 +78,7 @@ public final class FrozenVisuals implements ClientModInitializer {
         openMenu = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.frozen_visuals.open_menu",
                 InputConstants.Type.KEYSYM,
-                InputConstants.KEY_G,
+                InputConstants.KEY_RIGHT_SHIFT,
                 category
         ));
         sprayAction = KeyBindingHelper.registerKeyBinding(new KeyMapping(
