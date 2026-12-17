@@ -26,6 +26,7 @@ public final class FrozenVisualsScreen extends Screen {
             {"spray", "screen.frozen_visuals.spray", "visuals"},
             {"jump_circle", "Круг при прыжке", "visuals"},
             {"keystrokes", "screen.frozen_visuals.keystrokes", "hud"},
+            {"target_hud", "Target HUD", "hud"},
             {"cps", "screen.frozen_visuals.cps", "hud"},
             {"vitals", "screen.frozen_visuals.vitals", "hud"},
             {"hunger", "screen.frozen_visuals.hunger", "hud"},
