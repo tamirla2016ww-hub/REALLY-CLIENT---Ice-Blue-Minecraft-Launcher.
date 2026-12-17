@@ -61,18 +61,24 @@ public final class FrozenVisualsScreen extends Screen {
         int innerWidth = panelWidth - 24;
         int tabGap = 4;
         int tabWidth = (innerWidth - tabGap * (TABS.length - 1)) / TABS.length;
-        int tabY = panelTop + 43;
-
+        int tabY = panelTop + 39;
+        int tabColumns = 4;
+        int tabWidth = (innerWidth - tabGap * (tabColumns - 1)) / tabColumns;
+        String[] compactTabLabels = {"VIS", "HUD", "UTIL", "MARK", "CFG", "BINDS", "FX"};
         for (int i = 0; i < TABS.length; i++) {
             final String tab = TABS[i][0];
-            int x = innerLeft + i * (tabWidth + tabGap);
-            addRenderableWidget(Button.builder(Component.translatable(TABS[i][1]),
+            int col = i % tabColumns;
+            int row = i / tabColumns;
+            int x = innerLeft + col * (tabWidth + tabGap);
+            int y = tabY + row * 24;
+            addRenderableWidget(Button.builder(Component.literal(compactTabLabels[i]),
                     button -> { selectedTab = tab; rebuildWidgets(); })
-                    .bounds(x, tabY, tabWidth, 22).build());
+                    .bounds(x, y, tabWidth, 21).build());
         }
+        int contentTop = tabY + 52;
 
         if (selectedTab.equals("emotes")) {
-            int y = tabY + 38;
+            int y = contentTop + 4;
             int gapY = 31;
             String[][] dances = {
                     {"Victory", "Танец: Victory"},
@@ -109,7 +115,7 @@ public final class FrozenVisualsScreen extends Screen {
         }
 
         if (selectedTab.equals("binds")) {
-            int y = tabY + 36;
+            int y = contentTop + 2;
             int rowGap = 34;
             addRenderableWidget(Button.builder(Component.translatable("screen.frozen_visuals.preset.pvp"),
                     button -> FrozenVisuals.applyPreset("pvp"))
@@ -123,7 +129,7 @@ public final class FrozenVisualsScreen extends Screen {
         }
 
         if (selectedTab.equals("configs")) {
-            int themeY = tabY + 64;
+            int themeY = contentTop + 30;
             int themeGap = 6;
             int themeWidth = (innerWidth - themeGap * 2) / 3;
             addRenderableWidget(Button.builder(themeLabel("ice", "screen.frozen_visuals.theme.ice"),
@@ -154,7 +160,7 @@ public final class FrozenVisualsScreen extends Screen {
         int gap = 7;
         int rowHeight = 29;
         int buttonWidth = (innerWidth - gap * (columns - 1)) / columns;
-        int optionsTop = tabY + 32;
+        int optionsTop = contentTop;
         for (int i = 0; i < visible.size(); i++) {
             String[] option = visible.get(i);
             String key = option[0];
