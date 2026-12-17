@@ -69,6 +69,61 @@ for required in (
     if required not in account_source:
         raise SystemExit(f"Expected Microsoft/offline account choice is missing: {required}")
 print("Verified Microsoft licence login and offline nickname login are available in the Android debug build.")
+
+# Frozen must never require a Millida launcher account before Minecraft can start.
+# A new install goes straight to the game-account choice (Microsoft or offline nick).
+gate = project / "core/src/main/kotlin/net/millida/launcher/core/account/LoginGate.kt"
+gate_source = gate.read_text(encoding="utf-8")
+gate_replacements = {
+    "active == null -> Start.SIGN_IN": "active == null -> if (hasGame) Start.LOBBY else Start.GAME_STEP",
+    "active == AccountKind.MILLIDA && !signedIn -> Start.SESSION_LOST": "active == AccountKind.MILLIDA && !signedIn -> if (hasGame) Start.LOBBY else Start.GAME_STEP",
+    "fun guestAllowed(millidaEver: Boolean): Boolean = millidaEver": "fun guestAllowed(millidaEver: Boolean): Boolean = true",
+    "fun afterRemoval(remaining: List<Account>): Boolean = remaining.isEmpty()": "fun afterRemoval(remaining: List<Account>): Boolean = false",
+}
+for old_text, new_text in gate_replacements.items():
+    if old_text not in gate_source:
+        raise SystemExit(f"Could not find Millida login gate rule: {old_text}")
+    gate_source = gate_source.replace(old_text, new_text, 1)
+gate.write_text(gate_source, encoding="utf-8")
+
+# If an old Millida row is selected but its session is unavailable, select an existing
+# Microsoft/offline game account instead, so Play never routes to Millida OAuth.
+view_model = project / "app/src/main/kotlin/net/millida/launcher/LauncherViewModel.kt"
+view_source = view_model.read_text(encoding="utf-8")
+old_active = '''                val active = accounts.firstOrNull { it.id == stored.active }
+                    ?: accounts.firstOrNull()
+'''
+new_active = '''                val preferred = accounts.firstOrNull { it.id == stored.active }
+                val active = preferred?.takeUnless { it.kind == AccountKind.MILLIDA && !signedIn }
+                    ?: accounts.firstOrNull { FirstRunGameStep.isGameAccount(it.kind) }
+                    ?: accounts.firstOrNull()
+                if (active != null && active.id != stored.active) prefs.activeAccountId = active.id
+'''
+if old_active not in view_source:
+    raise SystemExit("Could not find active-account selection block")
+view_source = view_source.replace(old_active, new_active, 1)
+view_model.write_text(view_source, encoding="utf-8")
+
+# Remove the Millida sign-in card from the Account screen; Minecraft account choices remain.
+account_screen = project / "app/src/main/kotlin/net/millida/launcher/ui/AccountScreen.kt"
+account_source = account_screen.read_text(encoding="utf-8")
+millida_entry = '''            if (!state.millidaSignedIn) {
+                item(key = "millida-entry") {
+                    MillidaEntryCard(onSignIn = model::loginMillida, modifier = Modifier.animateItem())
+                }
+            }
+'''
+if millida_entry not in account_source:
+    raise SystemExit("Could not find Millida sign-in card in AccountScreen")
+account_source = account_source.replace(millida_entry, "", 1)
+account_source = account_source.replace(
+    'val expired = state.sessionExpired?.takeIf { it == account?.kind }',
+    'val expired = state.sessionExpired?.takeIf { it == account?.kind && it != AccountKind.MILLIDA }',
+    1,
+)
+account_screen.write_text(account_source, encoding="utf-8")
+print("Removed the mandatory Millida sign-in gate; Frozen opens the Minecraft account step and keeps Microsoft/offline game login.")
+
 colors = project / "app/src/main/res/values/colors.xml"
 color_source = colors.read_text(encoding="utf-8")
 import re
