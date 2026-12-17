@@ -18,6 +18,8 @@ public final class FrozenVisualsScreen extends Screen {
 
     private static final String[][] OPTIONS = {
             {"crosshair", "screen.frozen_visuals.crosshair", "visuals"},
+            {"ice_trail", "screen.frozen_visuals.ice_trail", "visuals"},
+            {"spray", "screen.frozen_visuals.spray", "visuals"},
             {"keystrokes", "screen.frozen_visuals.keystrokes", "hud"},
             {"cps", "screen.frozen_visuals.cps", "hud"},
             {"vitals", "screen.frozen_visuals.vitals", "hud"},
