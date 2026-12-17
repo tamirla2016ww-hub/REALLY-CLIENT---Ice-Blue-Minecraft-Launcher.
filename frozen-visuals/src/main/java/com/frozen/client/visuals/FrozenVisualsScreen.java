@@ -153,7 +153,7 @@ public final class FrozenVisualsScreen extends Screen {
     }
 
     @Override
-    protected void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         // Frozen draws its own dim overlay; skip vanilla blur to avoid the 1.21.11 double-blur crash.
     }
 
@@ -177,11 +177,9 @@ public final class FrozenVisualsScreen extends Screen {
         graphics.drawCenteredString(font, Component.translatable("screen.frozen_visuals.hint"),
                 this.width / 2, panelTop + 24, 0xFFB8D9EA);
 
-        // Screen.render() invokes renderBackground() in this Minecraft version,
-        // which requests blur a second time. Render registered widgets directly.
-        for (var renderable : this.renderables) {
-            renderable.render(graphics, mouseX, mouseY, partialTick);
-        }
+        // The overridden renderBackground is intentionally empty, so vanilla widgets
+        // can be rendered safely without requesting a second blur pass.
+        super.render(graphics, mouseX, mouseY, partialTick);
     }
 
     @Override
