@@ -7,159 +7,259 @@ import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.documentfile.provider.DocumentFile
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
-private val Ice = Color(0xFF67B7FF)
-private val Night = Color(0xFF071426)
-private val Panel = Color(0xFF10243D)
+private val Ice = Color(0xFF27C8FF)
+private val Cyan = Color(0xFF75E7FF)
+private val Night = Color(0xFF030B20)
+private val Deep = Color(0xFF061A3B)
+private val Panel = Color(0xCC092958)
+private val Muted = Color(0xFF9CC9ED)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { FrozenHome() }
+        window.statusBarColor = android.graphics.Color.rgb(3, 11, 32)
+        window.navigationBarColor = android.graphics.Color.rgb(3, 11, 32)
+        setContent { FrozenApp() }
+    }
+}
+
+private enum class Page(val title: String, val icon: androidx.compose.ui.graphics.vector.ImageVector) {
+    HOME("Главная", Icons.Filled.Home),
+    BUILDS("Сборки", Icons.Filled.ViewInAr),
+    MODS("Моды", Icons.Filled.Extension),
+    PACKS("Ресурспаки", Icons.Filled.Collections),
+    SHADERS("Шейдеры", Icons.Filled.AutoAwesome),
+    SETTINGS("Настройки", Icons.Filled.Settings),
+    ABOUT("О нас", Icons.Filled.Info)
+}
+
+@Composable
+private fun FrozenApp() {
+    var page by remember { mutableStateOf(Page.HOME) }
+    var notice by remember { mutableStateOf("Готов к настройке!") }
+    MaterialTheme(colorScheme = darkColorScheme(primary = Ice, background = Night, surface = Panel)) {
+        BoxWithConstraints(
+            Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF082C62), Night, Color(0xFF020817))))
+        ) {
+            val wide = maxWidth >= 700.dp
+            if (wide) {
+                Row(Modifier.fillMaxSize().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Sidebar(page, { page = it }, Modifier.width(190.dp).fillMaxHeight())
+                    Column(Modifier.weight(1f).fillMaxHeight()) {
+                        TopBar()
+                        PageContent(page, { page = it }, { notice = it }, Modifier.weight(1f))
+                        StatusBar(notice)
+                    }
+                }
+            } else {
+                Column(Modifier.fillMaxSize()) {
+                    TopBar()
+                    PageContent(page, { page = it }, { notice = it }, Modifier.weight(1f))
+                    NavigationBar(containerColor = Color(0xFF041633), contentColor = Cyan) {
+                        listOf(Page.HOME, Page.BUILDS, Page.MODS, Page.PACKS, Page.SETTINGS).forEach { item ->
+                            NavigationBarItem(
+                                selected = page == item,
+                                onClick = { page = item },
+                                icon = { Icon(item.icon, contentDescription = item.title) },
+                                label = { Text(item.title, fontSize = 9.sp, maxLines = 1) },
+                                colors = NavigationBarItemDefaults.colors(selectedIconColor = Cyan, selectedTextColor = Cyan, indicatorColor = Color(0xFF104D91), unselectedIconColor = Muted)
+                            )
+                        }
+                    }
+                    StatusBar(notice)
+                }
+            }
+        }
     }
 }
 
 @Composable
-fun FrozenHome() {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var sourceUri by remember { mutableStateOf<Uri?>(null) }
-    var targetUri by remember { mutableStateOf<Uri?>(null) }
-    var status by remember { mutableStateOf("Выбери папки mods двух сборок.") }
-    var busy by remember { mutableStateOf(false) }
-
-    val sourcePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-        if (uri != null) {
-            runCatching {
-                context.contentResolver.takePersistableUriPermission(
-                    uri,
-                    android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or
-                        android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                )
-            }
-            sourceUri = uri
-            status = "Исходная папка выбрана."
+private fun TopBar() {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        FrostMark(42)
+        Spacer(Modifier.width(10.dp))
+        Column {
+            Text("FROZEN", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
+            Text("MINECRAFT LAUNCHER", color = Cyan, fontSize = 10.sp, letterSpacing = 2.sp)
         }
+        Spacer(Modifier.weight(1f))
+        Icon(Icons.Filled.AcUnit, contentDescription = null, tint = Ice, modifier = Modifier.size(25.dp))
     }
-    val targetPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-        if (uri != null) {
-            runCatching {
-                context.contentResolver.takePersistableUriPermission(
-                    uri,
-                    android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or
-                        android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                )
-            }
-            targetUri = uri
-            status = "Папка назначения выбрана."
-        }
-    }
+}
 
-    MaterialTheme(colorScheme = darkColorScheme(primary = Ice, background = Night, surface = Panel)) {
-        Column(
-            modifier = Modifier.fillMaxSize()
-                .background(Brush.verticalGradient(listOf(Color(0xFF102B4A), Night)))
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            Spacer(Modifier.height(10.dp))
-            Text("❄ FROZEN", color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.Black)
-            Text("ICE BLUE EDITION • ANDROID", color = Ice, fontSize = 11.sp)
-            Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp)) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Перенос модов между сборками", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                    Text("Выбери папку mods исходной сборки и папку mods другой сборки. Frozen скопирует .jar-файлы; оригиналы останутся на месте.", color = Color(0xFFB7CBE0), fontSize = 13.sp)
-                }
-            }
-            OutlinedButton(onClick = { sourcePicker.launch(null) }, modifier = Modifier.fillMaxWidth()) {
-                Text(if (sourceUri == null) "1. Выбрать исходную папку mods" else "Исходная папка выбрана ✓")
-            }
-            OutlinedButton(onClick = { targetPicker.launch(null) }, modifier = Modifier.fillMaxWidth()) {
-                Text(if (targetUri == null) "2. Выбрать папку mods назначения" else "Папка назначения выбрана ✓")
-            }
-            Button(
-                onClick = {
-                    val from = sourceUri
-                    val to = targetUri
-                    if (from != null && to != null && from != to) {
-                        busy = true
-                        status = "Копирование модов…"
-                        scope.launch {
-                            val result = withContext(Dispatchers.IO) {
-                                copyMods(context, from, to)
-                            }
-                            status = result
-                            busy = false
-                        }
-                    } else {
-                        status = "Выбери две разные папки mods."
-                    }
-                },
-                enabled = !busy && sourceUri != null && targetUri != null && sourceUri != targetUri,
-                modifier = Modifier.fillMaxWidth().height(54.dp),
-                shape = RoundedCornerShape(16.dp)
+@Composable
+private fun Sidebar(page: Page, onPage: (Page) -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier.background(Color(0xCC041633), RoundedCornerShape(22.dp)).border(1.dp, Color(0xFF1478C9), RoundedCornerShape(22.dp)).padding(12.dp)) {
+        Spacer(Modifier.height(12.dp))
+        FrostMark(88, Modifier.align(Alignment.CenterHorizontally))
+        Text("FROZEN", color = Cyan, fontSize = 20.sp, fontWeight = FontWeight.Black, modifier = Modifier.align(Alignment.CenterHorizontally))
+        Spacer(Modifier.height(24.dp))
+        Page.values().forEach { item ->
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 4.dp).background(if (page == item) Brush.horizontalGradient(listOf(Color(0xFF087DDF), Color(0xFF0B3970))) else Brush.horizontalGradient(listOf(Color.Transparent, Color.Transparent)), RoundedCornerShape(14.dp)).clickable { onPage(item) }.padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(if (busy) "КОПИРОВАНИЕ…" else "СКОПИРОВАТЬ ВСЕ МОДЫ", fontWeight = FontWeight.Bold)
+                Icon(item.icon, null, tint = if (page == item) Color.White else Muted)
+                Spacer(Modifier.width(12.dp))
+                Text(item.title, color = if (page == item) Color.White else Muted, fontWeight = if (page == item) FontWeight.Bold else FontWeight.Medium)
             }
-            Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(14.dp)) {
-                Text(status, color = Ice, modifier = Modifier.padding(14.dp), fontSize = 13.sp)
-            }
-            Text("Переносятся только файлы .jar. Совпадающие имена пропускаются, существующие файлы не перезаписываются.", color = Color(0xFF91A9C2), fontSize = 11.sp)
-            Spacer(Modifier.weight(1f))
-            Text("FROZEN • Android", color = Color(0xFF6F8BA8), fontSize = 11.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
+        }
+        Spacer(Modifier.weight(1f))
+        FrostPanel(Modifier.fillMaxWidth()) {
+            Text("❄ Frozen", color = Color.White, fontWeight = FontWeight.Bold)
+            Text("Аккаунт: Player", color = Cyan, fontSize = 12.sp)
         }
     }
 }
 
-private fun copyMods(context: android.content.Context, sourceUri: Uri, targetUri: Uri): String {
-    val source = DocumentFile.fromTreeUri(context, sourceUri)
-        ?: return "Не удалось открыть исходную папку."
-    val target = DocumentFile.fromTreeUri(context, targetUri)
-        ?: return "Не удалось открыть папку назначения."
-    if (!source.isDirectory || !target.isDirectory) return "Нужно выбрать две папки."
-    val mods = source.listFiles().filter { it.isFile && it.name?.endsWith(".jar", ignoreCase = true) == true }
-    if (mods.isEmpty()) return "В исходной папке не найдено .jar-модов."
-    var copied = 0
-    var skipped = 0
-    var failed = 0
-    for (mod in mods) {
-        val name = mod.name ?: run { failed++; continue }
-        if (target.findFile(name) != null) {
-            skipped++
-            continue
-        }
-        val destination = target.createFile("application/java-archive", name)
-        if (destination == null) {
-            failed++
-            continue
-        }
-        try {
-            val input = context.contentResolver.openInputStream(mod.uri)
-                ?: throw IllegalStateException("Не удалось прочитать $name")
-            val output = context.contentResolver.openOutputStream(destination.uri)
-                ?: throw IllegalStateException("Не удалось записать $name")
-            input.use { src -> output.use { dst -> src.copyTo(dst) } }
-            copied++
-        } catch (_: Exception) {
-            destination.delete()
-            failed++
+@Composable
+private fun PageContent(page: Page, navigate: (Page) -> Unit, notify: (String) -> Unit, modifier: Modifier = Modifier) {
+    LazyColumn(modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        if (page == Page.HOME) {
+            item { HeroBanner() }
+            item {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    FrostPanel(Modifier.weight(1f)) {
+                        Text("❄ Frozen 1.21.11", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        Text("Fabric  •  Визуалы  •  FPS Booster  •  PvP", color = Cyan, fontSize = 11.sp)
+                    }
+                    Button(onClick = { notify("Кнопка запуска готова в интерфейсе; подключение игрового запуска ещё нужно проверить.") }, modifier = Modifier.height(66.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF087FEA)), shape = RoundedCornerShape(16.dp)) {
+                        Icon(Icons.Filled.PlayArrow, null, modifier = Modifier.size(24.dp))
+                        Text(" Играть", fontSize = 18.sp, fontWeight = FontWeight.Black)
+                    }
+                }
+            }
+            item {
+                Text("ВОЗМОЖНОСТИ", color = Cyan, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    FeatureCard("FPS Booster", "Меньше лагов", Icons.Filled.Bolt, Modifier.weight(1f)) { notify("Раздел FPS Booster выбран.") }
+                    FeatureCard("PvP Visuals", "Эффекты и HUD", Icons.Filled.AutoAwesome, Modifier.weight(1f)) { navigate(Page.MODS) }
+                }
+            }
+            item {
+                Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    FeatureCard("Анимации", "Следы и эффекты", Icons.Filled.AutoMode, Modifier.weight(1f)) { navigate(Page.MODS) }
+                    FeatureCard("Сборки", "Управление версиями", Icons.Filled.ViewInAr, Modifier.weight(1f)) { navigate(Page.BUILDS) }
+                }
+            }
+            item { FrostPanel(Modifier.fillMaxWidth()) {
+                Text("Популярные сборки", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    BuildChip("Frozen PvP", "1.21.11")
+                    BuildChip("Frozen Visuals", "1.21.11")
+                    BuildChip("Frozen FPS", "1.21.11")
+                }
+            } }
+        } else {
+            item {
+                Text(page.title.uppercase(), color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Black)
+                Text("FROZEN CLIENT  •  1.21.11 FABRIC", color = Cyan, fontSize = 11.sp)
+            }
+            when (page) {
+                Page.BUILDS -> item { FrostPanel(Modifier.fillMaxWidth()) {
+                    Text("Frozen 1.21.11", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Text("Fabric • Основная сборка", color = Cyan)
+                    Text("Здесь будет список установленных сборок и управление ими.", color = Muted, fontSize = 13.sp)
+                } }
+                Page.MODS -> item { FrostPanel(Modifier.fillMaxWidth()) {
+                    Text("Управление модами", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Text("Здесь будет список модов, переключатели и перенос между сборками.", color = Muted, fontSize = 13.sp)
+                    Button(onClick = { notify("Выбран раздел модов. Подключение файлового менеджера — следующий этап.") }) { Text("Открыть моды") }
+                } }
+                Page.PACKS -> item { EmptyPanel("Ресурспаки", "Добавление и включение .zip ресурс-паков.") }
+                Page.SHADERS -> item { EmptyPanel("Шейдеры", "Список шейдеров и управление ими.") }
+                Page.SETTINGS -> item { EmptyPanel("Настройки Frozen", "Память Java, версия Minecraft, оформление и управление.") }
+                Page.ABOUT -> item { EmptyPanel("Frozen Launcher", "Ice Blue Edition • Android • Minecraft Java") }
+                else -> Unit
+            }
         }
     }
-    return "Готово: скопировано $copied, пропущено $skipped, ошибок $failed."
+}
+
+@Composable
+private fun HeroBanner() {
+    Box(
+        Modifier.fillMaxWidth().heightIn(min = 170.dp).background(Brush.linearGradient(listOf(Color(0xFF0756A8), Color(0xFF061A43), Color(0xFF087BC6))), RoundedCornerShape(22.dp)).border(1.dp, Ice, RoundedCornerShape(22.dp)).padding(20.dp)
+    ) {
+        Column(Modifier.align(Alignment.CenterStart).fillMaxWidth(0.78f)) {
+            Text("❄ FROZEN", color = Color.White, fontSize = 35.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+            Text("ИГРАЙ. НАСТРАИВАЙ. ПОБЕЖДАЙ.", color = Cyan, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(8.dp))
+            Text("Лучший ледяной интерфейс для Minecraft Java", color = Color.White, fontSize = 12.sp)
+        }
+        FrostMark(76, Modifier.align(Alignment.CenterEnd))
+    }
+}
+
+@Composable
+private fun FeatureCard(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Column(modifier.shadow(8.dp, RoundedCornerShape(16.dp)).background(Brush.verticalGradient(listOf(Color(0xFF0B3D7B), Color(0xFF071B3D))), RoundedCornerShape(16.dp)).border(1.dp, Color(0xFF168DEB), RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(12.dp)) {
+        Icon(icon, null, tint = Cyan, modifier = Modifier.size(28.dp))
+        Spacer(Modifier.height(8.dp))
+        Text(title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        Text(subtitle, color = Muted, fontSize = 10.sp)
+    }
+}
+
+@Composable
+private fun FrostPanel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Column(modifier.background(Brush.verticalGradient(listOf(Color(0xE6103D75), Color(0xE6061C40))), RoundedCornerShape(18.dp)).border(1.dp, Color(0xFF147AC7), RoundedCornerShape(18.dp)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp), content = content)
+}
+
+@Composable
+private fun FrostMark(size: Int, modifier: Modifier = Modifier) {
+    Box(modifier.size(size.dp).background(Color(0xFF082B59), RoundedCornerShape(18.dp)).border(1.dp, Ice, RoundedCornerShape(18.dp)), contentAlignment = Alignment.Center) {
+        Icon(Icons.Filled.AcUnit, null, tint = Cyan, modifier = Modifier.fillMaxSize(0.68f))
+    }
+}
+
+@Composable
+private fun BuildChip(name: String, version: String) {
+    Column(Modifier.weight(1f).background(Color(0xFF092957), RoundedCornerShape(12.dp)).border(1.dp, Color(0xFF126CC0), RoundedCornerShape(12.dp)).padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        FrostMark(34)
+        Text(name, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Text(version, color = Cyan, fontSize = 10.sp)
+    }
+}
+
+@Composable
+private fun EmptyPanel(title: String, detail: String) {
+    FrostPanel(Modifier.fillMaxWidth()) {
+        Text(title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 19.sp)
+        Text(detail, color = Muted, fontSize = 13.sp)
+        Text("Раздел интерфейса создан. Реальное управление файлами подключается отдельно.", color = Cyan, fontSize = 11.sp)
+    }
+}
+
+@Composable
+private fun StatusBar(status: String) {
+    Row(Modifier.fillMaxWidth().background(Color(0xFF04152F)).padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Filled.Circle, null, tint = Color(0xFF36E98A), modifier = Modifier.size(9.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(status, color = Color(0xFF72ECA9), fontSize = 10.sp, maxLines = 1)
+        Spacer(Modifier.weight(1f))
+        Text("FROZEN v2.0", color = Cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+    }
 }
