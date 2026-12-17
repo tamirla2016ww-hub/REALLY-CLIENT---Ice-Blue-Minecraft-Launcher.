@@ -13,7 +13,7 @@
   "key.frozen_visuals.toggle_effects": "Toggle status effects HUD",
   "key.frozen_visuals.open_menu": "Open Frozen Visuals menu",
   "screen.frozen_visuals.title": "FROZEN VISUALS",
-  "screen.frozen_visuals.hint": "Press G to open this menu",
+  "screen.frozen_visuals.hint": "Right Shift opens the menu. Rebind keys in Options → Controls → Frozen Visuals.",
   "screen.frozen_visuals.done": "Done",
   "screen.frozen_visuals.toggle": "%s: %s",
   "screen.frozen_visuals.on": "ON",
