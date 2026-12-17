@@ -392,3 +392,185 @@ more_source = more_source.replace(
 more_screen.write_text(more_source, encoding="utf-8")
 
 print("Connected Frozen Visuals installation to selected Fabric profiles and added a master enable/disable switch.")
+
+
+# Add the mod transfer utility directly to the real launcher's More screen.
+# Uses Android's Storage Access Framework so Android 11+ users can select folders
+# without requesting broad storage permissions.
+more_screen = project / "app/src/main/kotlin/net/millida/launcher/ui/MoreScreen.kt"
+more_source = more_screen.read_text(encoding="utf-8")
+imports = [
+    "import android.net.Uri",
+    "import androidx.activity.compose.rememberLauncherForActivityResult",
+    "import androidx.activity.result.contract.ActivityResultContracts",
+    "import androidx.documentfile.provider.DocumentFile",
+    "import kotlinx.coroutines.launch",
+]
+for import_line in imports:
+    if import_line not in more_source:
+        marker = "package net.millida.launcher.ui\\n"
+        if marker not in more_source:
+            raise SystemExit("Could not locate MoreScreen package declaration")
+        more_source = more_source.replace(marker, marker + "\\n" + import_line, 1)
+
+state_marker = '    var newsOpen by remember { mutableStateOf(false) }\\n'
+if state_marker not in more_source:
+    raise SystemExit("Could not locate MoreScreen news state for mod transfer integration")
+if "var modTransferOpen by remember" not in more_source:
+    more_source = more_source.replace(
+        state_marker,
+        state_marker
+        + '    var modTransferOpen by remember { mutableStateOf(false) }\\n'
+        + '    if (modTransferOpen) FrozenModTransferSheet(onDismiss = { modTransferOpen = false })\\n',
+        1,
+    )
+
+tile_marker = '        item(key = "more-news") {'
+if 'item(key = "more-mod-transfer")' not in more_source:
+    if tile_marker not in more_source:
+        raise SystemExit("Could not locate More screen news tile for mod transfer entry")
+    more_source = more_source.replace(
+        tile_marker,
+        '''        item(key = "more-mod-transfer") {
+            MListRow(
+                title = tr("Перенос модов"),
+                subtitle = tr("Скопировать .jar в другую сборку"),
+                icon = MIcons.chest,
+                onClick = { modTransferOpen = true },
+                modifier = stepIn(),
+            )
+        }
+''' + tile_marker,
+        1,
+    )
+
+if "private fun FrozenModTransferSheet" not in more_source:
+    more_source += r"""
+
+@Composable
+private fun FrozenModTransferSheet(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var sourceUri by remember { mutableStateOf<Uri?>(null) }
+    var targetUri by remember { mutableStateOf<Uri?>(null) }
+    var status by remember { mutableStateOf(tr("Выбери исходную и целевую папки mods.")) }
+    var busy by remember { mutableStateOf(false) }
+
+    val sourcePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(
+                    uri,
+                    android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                        android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+                )
+            }
+            sourceUri = uri
+            status = tr("Исходная папка выбрана.")
+        }
+    }
+    val targetPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(
+                    uri,
+                    android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                        android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+                )
+            }
+            targetUri = uri
+            status = tr("Папка назначения выбрана.")
+        }
+    }
+
+    MBottomSheet(onDismiss = onDismiss, title = "FROZEN • MOD TRANSFER") {
+        Text(
+            tr("Выбери папку mods исходной сборки и папку mods другой сборки. Оригинальные файлы останутся на месте."),
+            style = MillidaType.small,
+            color = millida.fgMuted,
+        )
+        Spacer(Modifier.height(10.dp))
+        MListRow(
+            title = tr("1. Исходная папка mods"),
+            subtitle = if (sourceUri == null) tr("Не выбрана") else tr("Папка выбрана ✓"),
+            icon = MIcons.folder,
+            onClick = { sourcePicker.launch(null) },
+        )
+        MListRow(
+            title = tr("2. Папка назначения mods"),
+            subtitle = if (targetUri == null) tr("Не выбрана") else tr("Папка выбрана ✓"),
+            icon = MIcons.folder,
+            onClick = { targetPicker.launch(null) },
+        )
+        Spacer(Modifier.height(8.dp))
+        MTextButton(
+            if (busy) tr("Копирование…") else tr("Скопировать все моды"),
+            onClick = {
+                val from = sourceUri
+                val to = targetUri
+                if (from == null || to == null || from == to) {
+                    status = tr("Выбери две разные папки mods.")
+                } else {
+                    busy = true
+                    scope.launch {
+                        status = withContext(Dispatchers.IO) {
+                            copyFrozenMods(context, from, to)
+                        }
+                        busy = false
+                    }
+                }
+            },
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(status, style = MillidaType.small, color = millida.accentText)
+        Text(
+            tr("Копируются только .jar-файлы. Совпадающие имена пропускаются, перезаписи нет."),
+            style = MillidaType.small,
+            color = millida.fgFaint,
+        )
+    }
+}
+
+private fun copyFrozenMods(context: android.content.Context, sourceUri: Uri, targetUri: Uri): String {
+    val source = DocumentFile.fromTreeUri(context, sourceUri)
+        ?: return "Не удалось открыть исходную папку."
+    val target = DocumentFile.fromTreeUri(context, targetUri)
+        ?: return "Не удалось открыть папку назначения."
+    if (!source.isDirectory || !target.isDirectory) return "Нужно выбрать две папки."
+    if (sourceUri == targetUri) return "Выбери две разные папки."
+    val mods = source.listFiles().filter {
+        it.isFile && it.name?.endsWith(".jar", ignoreCase = true) == true
+    }
+    if (mods.isEmpty()) return "В исходной папке не найдено .jar-модов."
+
+    var copied = 0
+    var skipped = 0
+    var failed = 0
+    for (mod in mods) {
+        val name = mod.name ?: run { failed++; continue }
+        if (target.findFile(name) != null) {
+            skipped++
+            continue
+        }
+        val destination = target.createFile("application/java-archive", name)
+        if (destination == null) {
+            failed++
+            continue
+        }
+        try {
+            val input = context.contentResolver.openInputStream(mod.uri)
+                ?: throw IllegalStateException("Не удалось прочитать $name")
+            val output = context.contentResolver.openOutputStream(destination.uri)
+                ?: throw IllegalStateException("Не удалось записать $name")
+            input.use { src -> output.use { dst -> src.copyTo(dst) } }
+            copied++
+        } catch (_: Exception) {
+            destination.delete()
+            failed++
+        }
+    }
+    return "Готово: скопировано $copied, пропущено $skipped, ошибок $failed."
+}
+"""
+more_screen.write_text(more_source, encoding="utf-8")
+print("Integrated the .jar mod transfer sheet into the launcher's More screen.")
