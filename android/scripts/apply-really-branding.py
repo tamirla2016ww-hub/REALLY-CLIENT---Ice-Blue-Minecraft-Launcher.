@@ -1258,3 +1258,145 @@ if wide_banner not in servers_source:
 servers_source = servers_source.replace(wide_banner, "", 1)
 servers_screen.write_text(servers_source, encoding="utf-8")
 print("Removed server advertising banner images while keeping server search and direct joining.")
+
+
+# Fully disable Millida account-code OAuth in the Frozen build.
+# Microsoft device-code login and offline nickname accounts remain available.
+launch_model = project / "app/src/main/kotlin/net/millida/launcher/LauncherViewModel.kt"
+launch_source = launch_model.read_text(encoding="utf-8")
+pending_resume = '            withContext(Dispatchers.IO) { container.millidaAuth.pendingLogin() }?.let(::resumeMillidaLogin)\n'
+if pending_resume not in launch_source:
+    raise SystemExit("Could not find pending Millida login auto-resume")
+launch_source = launch_source.replace(pending_resume, "", 1)
+
+login_start = launch_source.index("    fun loginMillida(inline: Boolean = false) {")
+microsoft_start = launch_source.index("    /** [inline] keeps the code in the panel that asked for it, as the desktop's account window does, instead of the dialog. */\n    fun loginMicrosoft", login_start)
+disabled_login = '''    /** Millida account-code login is intentionally disabled in Frozen. */
+    fun loginMillida(inline: Boolean = false) {
+        notice(tr("Вход через аккаунт Millida отключён. Используй Microsoft или офлайн-ник."), isError = true)
+    }
+
+    /** Legacy Millida login prompts are never resumed by Frozen. */
+    private fun resumeMillidaLogin(pending: PendingLogin) = Unit
+
+    /** Millida OAuth is disabled; this guard remains only for legacy UI compatibility. */
+    fun claimLoginPage(prompt: LoginPrompt): Boolean = prompt.kind != AccountKind.MILLIDA
+
+'''
+launch_source = launch_source[:login_start] + disabled_login + launch_source[microsoft_start:]
+old_signin = '''        when (kind) {
+            AccountKind.MICROSOFT -> loginMicrosoft()
+            AccountKind.MILLIDA, AccountKind.OFFLINE -> loginMillida()
+        }
+'''
+new_signin = '''        when (kind) {
+            AccountKind.MICROSOFT -> loginMicrosoft()
+            AccountKind.OFFLINE -> notice(tr("Добавь офлайн-ник через меню аккаунтов"))
+            AccountKind.MILLIDA -> notice(tr("Вход через аккаунт Millida отключён. Используй Microsoft или офлайн-ник."), isError = true)
+        }
+'''
+if old_signin not in launch_source:
+    raise SystemExit("Could not find account sign-in dispatcher")
+launch_source = launch_source.replace(old_signin, new_signin, 1)
+launch_model.write_text(launch_source, encoding="utf-8")
+print("Disabled Millida OAuth code login and pending-login resume; Microsoft and offline game accounts remain.")
+
+
+# Remove Friends/Party entry points from the Frozen lobby and More screen.
+home_screen = project / "app/src/main/kotlin/net/millida/launcher/ui/HomeScreen.kt"
+home_source = home_screen.read_text(encoding="utf-8")
+home_source = home_source.replace(
+    '            onFriends = { model.open(Screen.FRIENDS) },\n',
+    '            onFriends = {},\n',
+)
+home_source = home_source.replace(
+    '            party = { LobbyParty(state, model, modeTitle = active?.name) },\n',
+    '            party = {},\n',
+)
+home_source = home_source.replace(
+    '                onFriends = { model.open(Screen.FRIENDS) },\n',
+    '                onFriends = {},\n',
+)
+home_source = home_source.replace(
+    '                onParty = { model.open(Screen.FRIENDS) },\n',
+    '                onParty = {},\n',
+)
+home_source = home_source.replace(
+    '''                onInvite = {
+                    model.social.setTab(FriendsTab.INVITE)
+                    model.open(Screen.FRIENDS)
+                },
+''',
+    '                onInvite = {},\n',
+)
+home_source = home_source.replace(
+    '''                        is LobbyBanner.Invite -> {
+                            model.social.setTab(FriendsTab.INVITE)
+                            model.open(Screen.FRIENDS)
+                        }
+''',
+    '                        is LobbyBanner.Invite -> Unit\n',
+)
+home_screen.write_text(home_source, encoding="utf-8")
+
+more_screen = project / "app/src/main/kotlin/net/millida/launcher/ui/MoreScreen.kt"
+more_source = more_screen.read_text(encoding="utf-8")
+friends_load = '''    LaunchedEffect(state.millidaSignedIn) {
+        val idle = !state.isLoading(Area.FRIENDS) && state.errorOf(Area.FRIENDS) == null
+        if (state.millidaSignedIn && state.friends.isEmpty() && idle) model.loadFriends()
+    }
+'''
+if friends_load not in more_source:
+    raise SystemExit("Could not find Friends auto-load block in More screen")
+more_source = more_source.replace(friends_load, "", 1)
+friends_entry = '''    val friends = HubEntry(
+        title = tr("Друзья"),
+        subtitle = friendsLine(state),
+        icon = MIcons.users,
+        screen = Screen.FRIENDS,
+        badge = state.friendsBadge,
+        alert = state.incomingRequests > 0,
+    )
+'''
+if friends_entry not in more_source:
+    raise SystemExit("Could not find Friends tile in More screen")
+more_source = more_source.replace(friends_entry, "", 1)
+more_source = more_source.replace(
+    '''        item(key = "more-social") {
+            Row(stepIn(), horizontalArrangement = Arrangement.spacedBy(HUB_GAP)) {
+                HeroTile(friends, MHeroTone.Wardrobe, open, Modifier.weight(1f))
+                HeroTile(servers, MHeroTone.Daily, open, Modifier.weight(1f))
+            }
+        }
+''',
+    '''        item(key = "more-social") {
+            HeroTile(servers, MHeroTone.Daily, open, stepIn())
+        }
+''',
+    1,
+)
+friends_helper_start = more_source.find("private fun friendsLine(state: UiState): String {")
+if friends_helper_start >= 0:
+    helper_end = more_source.find("\n}\n", friends_helper_start)
+    if helper_end < 0:
+        raise SystemExit("Could not close Friends subtitle helper")
+    more_source = more_source[:friends_helper_start] + more_source[helper_end+3:]
+more_screen.write_text(more_source, encoding="utf-8")
+
+# Even a legacy/deep link to Friends opens the More page, never the Friends UI.
+main_activity = project / "app/src/main/kotlin/net/millida/launcher/MainActivity.kt"
+main_source = main_activity.read_text(encoding="utf-8")
+old_route = '        Screen.FRIENDS -> FriendsScreen(state, model)\n'
+if old_route not in main_source:
+    raise SystemExit("Could not find Friends screen route")
+main_source = main_source.replace(old_route, '        Screen.FRIENDS -> MoreScreen(state, model)\n', 1)
+main_activity.write_text(main_source, encoding="utf-8")
+
+# Remove Friends and Party buttons from the generated Frozen landscape lobby.
+wide_lobby = project / "app/src/main/kotlin/net/millida/launcher/ui/home/FrozenWideLobby.kt"
+if wide_lobby.exists():
+    wide_source = wide_lobby.read_text(encoding="utf-8")
+    wide_source = wide_source.replace('                        FrozenSmallAction("Друзья", actions.onFriends)\n', '')
+    wide_source = wide_source.replace('                        FrozenSmallAction("Играть с друзьями", actions.onParty)\n', '')
+    wide_lobby.write_text(wide_source, encoding="utf-8")
+print("Removed Friends and Party navigation from Frozen home and More screens.")
