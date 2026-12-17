@@ -811,7 +811,7 @@ phone_replacement = '''    } else {
                     model.play(active)
                 }
             },
-            onBuilds = { model.open(Screen.BUILDS) },
+            onBuilds = { model.open(Screen.BUILD) },
             onSettings = { model.open(Screen.SETTINGS) },
             onCharacter = { model.open(Screen.SKINS) },
         )
