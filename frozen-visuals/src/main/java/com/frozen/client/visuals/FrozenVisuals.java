@@ -48,6 +48,8 @@ public final class FrozenVisuals implements ClientModInitializer {
     private static double lastPlayerY;
     private static double lastPlayerZ;
     private static boolean hasLastPlayerPosition;
+    private static boolean wasPlayerOnGround = true;
+    private static boolean jumpCircleEnabled = true;
     private static boolean fpsBoostEnabled;
     private static boolean fpsBoostNeedsApply;
     private static CloudStatus previousClouds;
@@ -182,6 +184,9 @@ public final class FrozenVisuals implements ClientModInitializer {
                 hasLastPlayerPosition = false;
             } else {
                 cosmeticTick++;
+                boolean onGroundNow = client.player.onGround();
+                if (jumpCircleEnabled && wasPlayerOnGround && !onGroundNow) spawnJumpCircle(client);
+                wasPlayerOnGround = onGroundNow;
                 if (sprayEnabled) {
                     while (sprayAction.consumeClick()) spawnSpray(client);
                 } else {
@@ -189,7 +194,7 @@ public final class FrozenVisuals implements ClientModInitializer {
                 }
                 double dx = client.player.getX() - lastPlayerX;
                 double dz = client.player.getZ() - lastPlayerZ;
-                if (iceTrailEnabled && cosmeticTick % 3 == 0 && hasLastPlayerPosition
+                if (iceTrailEnabled && cosmeticTick % 2 == 0 && hasLastPlayerPosition
                         && dx * dx + dz * dz > 0.0004) {
                     double distance = Math.sqrt(dx * dx + dz * dz);
                     double backX = -dx / distance;
@@ -199,10 +204,11 @@ public final class FrozenVisuals implements ClientModInitializer {
                     double trailX = client.player.getX() + backX * 0.38;
                     double trailZ = client.player.getZ() + backZ * 0.38;
                     double trailY = client.player.getY() + 0.12;
-                    client.level.addParticle(ParticleTypes.SNOWFLAKE, trailX + sideX, trailY, trailZ + sideZ, backX * 0.012, 0.025, backZ * 0.012);
-                    client.level.addParticle(ParticleTypes.SNOWFLAKE, trailX - sideX, trailY + 0.12, trailZ - sideZ, backX * 0.008, 0.035, backZ * 0.008);
-                    if (cosmeticTick % 6 == 0) {
-                        client.level.addParticle(ParticleTypes.SNOWFLAKE, trailX, trailY + 0.22, trailZ, 0.0, 0.045, 0.0);
+                    client.level.addParticle(ParticleTypes.END_ROD, trailX + sideX, trailY, trailZ + sideZ, backX * 0.006, 0.018, backZ * 0.006);
+                    client.level.addParticle(ParticleTypes.END_ROD, trailX - sideX, trailY + 0.08, trailZ - sideZ, backX * 0.006, 0.018, backZ * 0.006);
+                    client.level.addParticle(ParticleTypes.SNOWFLAKE, trailX, trailY + 0.16, trailZ, 0.0, 0.025, 0.0);
+                    if (cosmeticTick % 4 == 0) {
+                        client.level.addParticle(ParticleTypes.END_ROD, trailX, trailY + 0.25, trailZ, 0.0, 0.012, 0.0);
                     }
                 }
                 lastPlayerX = client.player.getX();
@@ -294,6 +300,7 @@ public final class FrozenVisuals implements ClientModInitializer {
             case "ice_trail" -> iceTrailEnabled;
             case "sword_trail" -> swordTrailEnabled;
             case "spray" -> sprayEnabled;
+            case "jump_circle" -> jumpCircleEnabled;
             case "arraylist" -> arrayListEnabled;
             default -> false;
         };
@@ -316,6 +323,7 @@ public final class FrozenVisuals implements ClientModInitializer {
             case "ice_trail" -> iceTrailEnabled = value;
             case "sword_trail" -> swordTrailEnabled = value;
             case "spray" -> sprayEnabled = value;
+            case "jump_circle" -> jumpCircleEnabled = value;
             case "arraylist" -> arrayListEnabled = value;
             default -> { return; }
         }
@@ -451,6 +459,7 @@ public final class FrozenVisuals implements ClientModInitializer {
             iceTrailEnabled = Boolean.parseBoolean(properties.getProperty("ice_trail", "true"));
             swordTrailEnabled = Boolean.parseBoolean(properties.getProperty("sword_trail", "true"));
             sprayEnabled = Boolean.parseBoolean(properties.getProperty("spray", "true"));
+            jumpCircleEnabled = Boolean.parseBoolean(properties.getProperty("jump_circle", "true"));
             arrayListEnabled = Boolean.parseBoolean(properties.getProperty("arraylist", "true"));
             applyThemeWithoutSaving(properties.getProperty("theme", "ice"));
             hudScaleLevel = Math.max(0, Math.min(2, Integer.parseInt(properties.getProperty("hud_scale", "1"))));
@@ -502,6 +511,7 @@ public final class FrozenVisuals implements ClientModInitializer {
         properties.setProperty("ice_trail", Boolean.toString(iceTrailEnabled));
         properties.setProperty("sword_trail", Boolean.toString(swordTrailEnabled));
         properties.setProperty("spray", Boolean.toString(sprayEnabled));
+        properties.setProperty("jump_circle", Boolean.toString(jumpCircleEnabled));
         properties.setProperty("arraylist", Boolean.toString(arrayListEnabled));
         properties.setProperty("theme", activeTheme);
         properties.setProperty("hud_scale", Integer.toString(hudScaleLevel));
@@ -521,6 +531,22 @@ public final class FrozenVisuals implements ClientModInitializer {
     }
 
 
+    private static void spawnJumpCircle(Minecraft client) {
+        if (client.player == null || client.level == null) return;
+        double cx = client.player.getX();
+        double cy = client.player.getY() + 0.04;
+        double cz = client.player.getZ();
+        for (int i = 0; i < 28; i++) {
+            double angle = Math.PI * 2.0 * i / 28.0;
+            double radius = 0.22 + (i % 2) * 0.025;
+            double px = cx + Math.cos(angle) * radius;
+            double pz = cz + Math.sin(angle) * radius;
+            client.level.addParticle(ParticleTypes.END_ROD, px, cy, pz,
+                    Math.cos(angle) * 0.012, 0.018, Math.sin(angle) * 0.012);
+            if (i % 2 == 0) client.level.addParticle(ParticleTypes.SNOWFLAKE, px, cy + 0.015, pz, 0.0, 0.025, 0.0);
+        }
+    }
+
     private static void spawnSwordTrail(Minecraft client) {
         if (client.player == null || client.level == null) return;
         var look = client.player.getLookAngle();
@@ -533,11 +559,13 @@ public final class FrozenVisuals implements ClientModInitializer {
             double angle = -1.15 + (2.30 * i / 6.0);
             double offset = Math.sin(angle) * 0.42;
             double lift = Math.cos(angle) * 0.12;
-            client.level.addParticle(ParticleTypes.SNOWFLAKE,
-                    baseX + sideX * offset,
-                    baseY + lift + Math.abs(offset) * 0.12,
-                    baseZ + sideZ * offset,
-                    sideX * 0.012, 0.018, sideZ * 0.012);
+            double px = baseX + sideX * offset;
+            double py = baseY + lift + Math.abs(offset) * 0.12;
+            double pz = baseZ + sideZ * offset;
+            client.level.addParticle(ParticleTypes.END_ROD, px, py, pz,
+                    sideX * 0.008, 0.012, sideZ * 0.008);
+            if (i % 2 == 0) client.level.addParticle(ParticleTypes.SNOWFLAKE,
+                    px, py + 0.035, pz, sideX * 0.004, 0.018, sideZ * 0.004);
         }
     }
 
