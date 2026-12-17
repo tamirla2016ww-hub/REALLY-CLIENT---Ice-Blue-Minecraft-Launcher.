@@ -780,3 +780,185 @@ private fun FrozenSmallAction(label: String, onClick: () -> Unit) {
 }
 """, encoding="utf-8")
 print("Installed FrozenWideLobby source and redirected the real desktop lobby to it.")
+
+
+# Replace the stock portrait home list with the Frozen mobile dashboard.
+phone_block = '''    } else {
+        MScreen(
+            modifier = modifier.then(tourScroll.listView.modifier),
+            listState = tourScroll.listState,
+            spacing = 14.dp,
+        ) {
+            item(key = "top", contentType = "top") { topRow() }
+            item(key = "stage", contentType = "stage") { stage() }
+            item(key = "hero", contentType = "hero") { hero() }
+            shelves()
+            item(key = "tiles", contentType = "tiles") { tiles() }
+            servers()
+            sections()
+        }
+    }
+'''
+phone_replacement = '''    } else {
+        FrozenPhoneHome(
+            modifier = modifier,
+            active = active,
+            onPlay = {
+                if (active == null) {
+                    openCreate(null)
+                } else {
+                    model.selectBuild(active)
+                    model.play(active)
+                }
+            },
+            onBuilds = { model.open(Screen.BUILDS) },
+            onSettings = { model.open(Screen.SETTINGS) },
+            onCharacter = { model.open(Screen.SKINS) },
+        )
+    }
+'''
+if phone_block not in home_source:
+    raise SystemExit("Could not locate the stock portrait home block")
+home_source = home_source.replace(phone_block, phone_replacement, 1)
+if "import net.millida.launcher.ui.home.FrozenPhoneHome" not in home_source:
+    home_source = home_source.replace(
+        "import net.millida.launcher.ui.home.WideLobby\n",
+        "import net.millida.launcher.ui.home.WideLobby\nimport net.millida.launcher.ui.home.FrozenPhoneHome\n",
+        1,
+    )
+home_screen.write_text(home_source, encoding="utf-8")
+
+phone_home = project / "app/src/main/kotlin/net/millida/launcher/ui/home/FrozenPhoneHome.kt"
+phone_home.write_text(r"""package net.millida.launcher.ui.home
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import net.millida.launcher.core.profile.Profile
+
+private val PhoneIce = Color(0xFF62E8FF)
+private val PhoneText = Color(0xFFEAFBFF)
+private val PhoneMuted = Color(0xFF9CC9ED)
+
+@Composable
+internal fun FrozenPhoneHome(
+    modifier: Modifier = Modifier,
+    active: Profile?,
+    onPlay: () -> Unit,
+    onBuilds: () -> Unit,
+    onSettings: () -> Unit,
+    onCharacter: () -> Unit,
+) {
+    LazyColumn(
+        modifier = modifier.fillMaxSize().background(
+            Brush.verticalGradient(listOf(Color(0xFF082F68), Color(0xFF03132D), Color(0xFF020918)))
+        ),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("❄", color = PhoneIce, fontSize = 34.sp)
+                Spacer(Modifier.width(9.dp))
+                Column {
+                    Text("FROZEN", color = PhoneText, fontSize = 25.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+                    Text("MINECRAFT JAVA • ICE BLUE", color = PhoneIce, fontSize = 9.sp, letterSpacing = 1.4.sp)
+                }
+                Spacer(Modifier.weight(1f))
+                Text("⚙", color = PhoneIce, fontSize = 24.sp,
+                    modifier = Modifier.clickable(onClick = onSettings).padding(8.dp))
+            }
+        }
+        item {
+            Column(
+                Modifier.fillMaxWidth().background(
+                    Brush.linearGradient(listOf(Color(0xFF0756A8), Color(0xFF061A43), Color(0xFF087BC6))),
+                    RoundedCornerShape(22.dp)
+                ).border(1.dp, Color(0xFF42D9FF), RoundedCornerShape(22.dp)).padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text("❄ FROZEN CLIENT", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Black)
+                Text("ИГРАЙ. НАСТРАИВАЙ. ПОБЕЖДАЙ.", color = PhoneIce, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("Твой Minecraft Java — в одном лаунчере.", color = PhoneText, fontSize = 12.sp)
+            }
+        }
+        item {
+            Column(
+                Modifier.fillMaxWidth().background(Color(0xE90A2A55), RoundedCornerShape(18.dp))
+                    .border(1.dp, Color(0xFF167DCE), RoundedCornerShape(18.dp)).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text("ТЕКУЩАЯ СБОРКА", color = PhoneIce, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+                Text(active?.name ?: "Сборка не выбрана", color = PhoneText, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text("Minecraft Java • Fabric и Frozen Visuals", color = PhoneMuted, fontSize = 11.sp)
+                Button(
+                    onClick = onPlay,
+                    modifier = Modifier.fillMaxWidth().height(54.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF087FEA)),
+                ) {
+                    Text(if (active == null) "＋ СОЗДАТЬ СБОРКУ" else "▶  ИГРАТЬ", fontSize = 17.sp, fontWeight = FontWeight.Black)
+                }
+                Text("Запуск выполняется через игровой движок лаунчера.", color = PhoneMuted, fontSize = 10.sp)
+            }
+        }
+        item {
+            Text("БЫСТРЫЙ ДОСТУП", color = PhoneIce, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                PhoneTile("⬡", "Сборки", "Версии и Fabric", Modifier.weight(1f), onBuilds)
+                PhoneTile("✦", "Визуалы", "HUD и эффекты", Modifier.weight(1f), onSettings)
+            }
+            Spacer(Modifier.height(9.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                PhoneTile("♙", "Скин", "Персонаж", Modifier.weight(1f), onCharacter)
+                PhoneTile("⚙", "Настройки", "Параметры игры", Modifier.weight(1f), onSettings)
+            }
+        }
+        item {
+            Column(
+                Modifier.fillMaxWidth().background(Color(0xD908244A), RoundedCornerShape(16.dp))
+                    .border(1.dp, Color(0xFF126CC0), RoundedCornerShape(16.dp)).padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                Text("FROZEN VISUALS", color = PhoneIce, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text("PvP HUD • CPS • FPS Booster • снежные следы", color = PhoneText, fontSize = 11.sp)
+                Text("Настройки визуального мода доступны в разделе «Ещё».", color = PhoneMuted, fontSize = 10.sp)
+            }
+        }
+        item {
+            Text("FROZEN • ICE BLUE EDITION", color = PhoneIce, fontSize = 10.sp,
+                textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
+        }
+    }
+}
+
+@Composable
+private fun PhoneTile(icon: String, title: String, detail: String, modifier: Modifier, onClick: () -> Unit) {
+    Column(
+        modifier.background(Color(0xD9082A58), RoundedCornerShape(14.dp))
+            .border(1.dp, Color(0xFF167DCE), RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick).padding(13.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        Text(icon, color = PhoneIce, fontSize = 23.sp)
+        Text(title, color = PhoneText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Text(detail, color = PhoneMuted, fontSize = 10.sp)
+    }
+}
+""", encoding="utf-8")
+print("Installed Frozen portrait dashboard and connected its Play button to the real selected-profile launch callback.")
