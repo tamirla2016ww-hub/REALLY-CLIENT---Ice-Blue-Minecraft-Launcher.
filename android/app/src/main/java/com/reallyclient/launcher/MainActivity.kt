@@ -167,9 +167,9 @@ private fun PageContent(page: Page, navigate: (Page) -> Unit, notify: (String) -
             item { FrostPanel(Modifier.fillMaxWidth()) {
                 Text("Популярные сборки", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    BuildChip("Frozen PvP", "1.21.11")
-                    BuildChip("Frozen Visuals", "1.21.11")
-                    BuildChip("Frozen FPS", "1.21.11")
+                    BuildChip("Frozen PvP", "1.21.11", Modifier.weight(1f))
+                    BuildChip("Frozen Visuals", "1.21.11", Modifier.weight(1f))
+                    BuildChip("Frozen FPS", "1.21.11", Modifier.weight(1f))
                 }
             } }
         } else {
