@@ -81,7 +81,13 @@ public final class FrozenVisuals implements ClientModInitializer {
                 InputConstants.KEY_G,
                 category
         ));
-        sprayAction = KeyBindingHelper.registerKeyBinding(new KeyMapping(\n                "key.frozen_visuals.spray",\n                InputConstants.Type.KEYSYM,\n                InputConstants.KEY_V,\n                category\n        ));\n        toggleHud = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+        sprayAction = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.frozen_visuals.spray",
+                InputConstants.Type.KEYSYM,
+                InputConstants.KEY_V,
+                category
+        ));
+        toggleHud = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.frozen_visuals.toggle_hud",
                 InputConstants.Type.KEYSYM,
                 InputConstants.KEY_F8,
@@ -149,7 +155,39 @@ public final class FrozenVisuals implements ClientModInitializer {
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (client.player == null || client.level == null) {\n                hasLastPlayerPosition = false;\n            } else {\n                cosmeticTick++;\n                if (sprayEnabled) {\n                    while (sprayAction.consumeClick()) spawnSpray(client);\n                } else {\n                    while (sprayAction.consumeClick()) { /* consume disabled action */ }\n                }\n                if (iceTrailEnabled && cosmeticTick % 4 == 0) {\n                    double dx = client.player.getX() - lastPlayerX;\n                    double dz = client.player.getZ() - lastPlayerZ;\n                    if (hasLastPlayerPosition && dx * dx + dz * dz > 0.0025) {\n                        client.level.addParticle(ParticleTypes.SNOWFLAKE, client.player.getX() - 0.2, client.player.getY() + 0.08, client.player.getZ(), 0.0, 0.015, 0.0);\n                        client.level.addParticle(ParticleTypes.SNOWFLAKE, client.player.getX() + 0.2, client.player.getY() + 0.08, client.player.getZ(), 0.0, 0.015, 0.0);\n                    }\n                    lastPlayerX = client.player.getX();\n                    lastPlayerY = client.player.getY();\n                    lastPlayerZ = client.player.getZ();\n                    hasLastPlayerPosition = true;\n                }\n            }\n            if (fpsBoostNeedsApply && client.player != null) {
+            if (client.player == null || client.level == null) {
+                hasLastPlayerPosition = false;
+            } else {
+                cosmeticTick++;
+                if (sprayEnabled) {
+                    while (sprayAction.consumeClick()) spawnSpray(client);
+                } else {
+                    while (sprayAction.consumeClick()) { /* consume disabled action */ }
+                }
+                double dx = client.player.getX() - lastPlayerX;
+                double dz = client.player.getZ() - lastPlayerZ;
+                if (iceTrailEnabled && cosmeticTick % 3 == 0 && hasLastPlayerPosition
+                        && dx * dx + dz * dz > 0.0004) {
+                    double distance = Math.sqrt(dx * dx + dz * dz);
+                    double backX = -dx / distance;
+                    double backZ = -dz / distance;
+                    double sideX = -backZ * 0.16;
+                    double sideZ = backX * 0.16;
+                    double trailX = client.player.getX() + backX * 0.38;
+                    double trailZ = client.player.getZ() + backZ * 0.38;
+                    double trailY = client.player.getY() + 0.12;
+                    client.level.addParticle(ParticleTypes.SNOWFLAKE, trailX + sideX, trailY, trailZ + sideZ, backX * 0.012, 0.025, backZ * 0.012);
+                    client.level.addParticle(ParticleTypes.SNOWFLAKE, trailX - sideX, trailY + 0.12, trailZ - sideZ, backX * 0.008, 0.035, backZ * 0.008);
+                    if (cosmeticTick % 6 == 0) {
+                        client.level.addParticle(ParticleTypes.SNOWFLAKE, trailX, trailY + 0.22, trailZ, 0.0, 0.045, 0.0);
+                    }
+                }
+                lastPlayerX = client.player.getX();
+                lastPlayerY = client.player.getY();
+                lastPlayerZ = client.player.getZ();
+                hasLastPlayerPosition = true;
+            }
+            if (fpsBoostNeedsApply && client.player != null) {
                 fpsBoostNeedsApply = false;
                 setFpsBoostEnabled(true);
             }
@@ -205,7 +243,9 @@ public final class FrozenVisuals implements ClientModInitializer {
             case "saturation" -> saturationEnabled;
             case "ping" -> pingEnabled;
             case "effects" -> effectsEnabled;
-            case "fps_boost" -> fpsBoostEnabled;\n            case "ice_trail" -> iceTrailEnabled;\n            case "spray" -> sprayEnabled;
+            case "fps_boost" -> fpsBoostEnabled;
+            case "ice_trail" -> iceTrailEnabled;
+            case "spray" -> sprayEnabled;
             default -> false;
         };
     }
@@ -223,7 +263,9 @@ public final class FrozenVisuals implements ClientModInitializer {
             case "saturation" -> saturationEnabled = value;
             case "ping" -> pingEnabled = value;
             case "effects" -> effectsEnabled = value;
-            case "fps_boost" -> { setFpsBoostEnabled(value); return; }\n            case "ice_trail" -> iceTrailEnabled = value;\n            case "spray" -> sprayEnabled = value;
+            case "fps_boost" -> { setFpsBoostEnabled(value); return; }
+            case "ice_trail" -> iceTrailEnabled = value;
+            case "spray" -> sprayEnabled = value;
             default -> { return; }
         }
         saveConfig();
@@ -268,6 +310,8 @@ public final class FrozenVisuals implements ClientModInitializer {
             saturationEnabled = Boolean.parseBoolean(properties.getProperty("saturation", "true"));
             pingEnabled = Boolean.parseBoolean(properties.getProperty("ping", "true"));
             effectsEnabled = Boolean.parseBoolean(properties.getProperty("effects", "true"));
+            iceTrailEnabled = Boolean.parseBoolean(properties.getProperty("ice_trail", "true"));
+            sprayEnabled = Boolean.parseBoolean(properties.getProperty("spray", "true"));
             boolean savedFpsBoost = Boolean.parseBoolean(properties.getProperty("fps_boost", "false"));
             fpsBoostEnabled = false;
             fpsBoostNeedsApply = savedFpsBoost;
@@ -289,7 +333,9 @@ public final class FrozenVisuals implements ClientModInitializer {
         properties.setProperty("saturation", Boolean.toString(saturationEnabled));
         properties.setProperty("ping", Boolean.toString(pingEnabled));
         properties.setProperty("effects", Boolean.toString(effectsEnabled));
-        properties.setProperty("ice_trail", Boolean.toString(iceTrailEnabled));\n        properties.setProperty("spray", Boolean.toString(sprayEnabled));\n        properties.setProperty("fps_boost", Boolean.toString(fpsBoostEnabled));
+        properties.setProperty("ice_trail", Boolean.toString(iceTrailEnabled));
+        properties.setProperty("spray", Boolean.toString(sprayEnabled));
+        properties.setProperty("fps_boost", Boolean.toString(fpsBoostEnabled));
         try {
             Files.createDirectories(CONFIG_FILE.getParent());
             try (var writer = Files.newBufferedWriter(CONFIG_FILE)) {
