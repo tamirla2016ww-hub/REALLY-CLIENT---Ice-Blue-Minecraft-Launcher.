@@ -33,6 +33,7 @@ public final class FrozenVisuals implements ClientModInitializer {
     private static boolean crosshairEnabled = true;
     private static boolean cpsEnabled = true;
     private static boolean vitalsEnabled = true;
+    private static boolean armorHudEnabled = true;
     private static boolean keystrokesEnabled = true;
     private static boolean coordinatesEnabled = true;
     private static boolean directionEnabled = true;
@@ -291,6 +292,7 @@ public final class FrozenVisuals implements ClientModInitializer {
             case "crosshair" -> crosshairEnabled;
             case "cps" -> cpsEnabled;
             case "vitals" -> vitalsEnabled;
+            case "armor_hud" -> armorHudEnabled;
             case "keystrokes" -> keystrokesEnabled;
             case "coordinates" -> coordinatesEnabled;
             case "direction" -> directionEnabled;
@@ -315,6 +317,7 @@ public final class FrozenVisuals implements ClientModInitializer {
             case "crosshair" -> crosshairEnabled = value;
             case "cps" -> cpsEnabled = value;
             case "vitals" -> vitalsEnabled = value;
+            case "armor_hud" -> armorHudEnabled = value;
             case "keystrokes" -> keystrokesEnabled = value;
             case "coordinates" -> coordinatesEnabled = value;
             case "direction" -> directionEnabled = value;
@@ -383,6 +386,7 @@ public final class FrozenVisuals implements ClientModInitializer {
                 setOption("crosshair", true);
                 setOption("cps", true);
                 setOption("vitals", true);
+                setOption("armor_hud", true);
                 setOption("keystrokes", true);
                 setOption("coordinates", false);
                 setOption("direction", false);
@@ -454,6 +458,7 @@ public final class FrozenVisuals implements ClientModInitializer {
             boolean legacyStats = Boolean.parseBoolean(properties.getProperty("stats", "true"));
             cpsEnabled = Boolean.parseBoolean(properties.getProperty("cps", Boolean.toString(legacyStats)));
             vitalsEnabled = Boolean.parseBoolean(properties.getProperty("vitals", Boolean.toString(legacyStats)));
+            armorHudEnabled = Boolean.parseBoolean(properties.getProperty("armor_hud", "true"));
             keystrokesEnabled = Boolean.parseBoolean(properties.getProperty("keystrokes", "true"));
             coordinatesEnabled = Boolean.parseBoolean(properties.getProperty("coordinates", "true"));
             directionEnabled = Boolean.parseBoolean(properties.getProperty("direction", "true"));
@@ -507,6 +512,7 @@ public final class FrozenVisuals implements ClientModInitializer {
         properties.setProperty("crosshair", Boolean.toString(crosshairEnabled));
         properties.setProperty("cps", Boolean.toString(cpsEnabled));
         properties.setProperty("vitals", Boolean.toString(vitalsEnabled));
+        properties.setProperty("armor_hud", Boolean.toString(armorHudEnabled));
         properties.setProperty("keystrokes", Boolean.toString(keystrokesEnabled));
         properties.setProperty("coordinates", Boolean.toString(coordinatesEnabled));
         properties.setProperty("direction", Boolean.toString(directionEnabled));
@@ -653,7 +659,15 @@ public final class FrozenVisuals implements ClientModInitializer {
             cursorY += rowHeight;
         }
         if (vitalsEnabled) {
-            drawHudRow(graphics, client, x, cursorY, panelWidth, "HEALTH", Math.round(client.player.getHealth()) + " HP   " + client.player.getArmorValue() + " ARM", 0xFFFFD5E1);
+            drawHudRow(graphics, client, x, cursorY, panelWidth, "HEALTH",
+                    String.format(java.util.Locale.ROOT, "%.1f / %.1f HP", client.player.getHealth(), client.player.getMaxHealth()),
+                    0xFFFFD5E1);
+            cursorY += rowHeight;
+        }
+        if (armorHudEnabled) {
+            int armor = client.player.getArmorValue();
+            drawHudRow(graphics, client, x, cursorY, panelWidth, "ARMOR",
+                    armor + " / 20", armor >= 15 ? 0xFF8BE5FF : 0xFFFFC978);
             cursorY += rowHeight;
         }
         if (coordinatesEnabled) {
@@ -696,6 +710,7 @@ public final class FrozenVisuals implements ClientModInitializer {
             if (crosshairEnabled) modules.add("CROSSHAIR");
             if (cpsEnabled) modules.add("CPS");
             if (vitalsEnabled) modules.add("VITALS");
+            if (armorHudEnabled) modules.add("ARMOR HUD");
             if (keystrokesEnabled) modules.add("KEYSTROKES");
             if (coordinatesEnabled) modules.add("COORDINATES");
             if (directionEnabled) modules.add("DIRECTION");
