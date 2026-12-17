@@ -79,3 +79,4 @@ public final class FrozenHudEditorScreen extends Screen {
     }
     @Override public boolean isPauseScreen() { return false; }
 }
+// Touch input uses Minecraft 1.21.11 MouseButtonEvent callbacks.
