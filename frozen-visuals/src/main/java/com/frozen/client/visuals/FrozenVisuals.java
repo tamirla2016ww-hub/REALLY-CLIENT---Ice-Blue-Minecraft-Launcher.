@@ -290,6 +290,50 @@ public final class FrozenVisuals implements ClientModInitializer {
         saveConfig();
     }
 
+    static void applyPreset(String preset) {
+        switch (preset) {
+            case "pvp" -> {
+                setOption("hud", true);
+                setOption("crosshair", true);
+                setOption("cps", true);
+                setOption("vitals", true);
+                setOption("keystrokes", true);
+                setOption("coordinates", false);
+                setOption("direction", false);
+                setOption("hunger", false);
+                setOption("saturation", false);
+                setOption("ping", true);
+                setOption("effects", true);
+                setOption("arraylist", true);
+            }
+            case "minimal" -> {
+                setOption("hud", true);
+                setOption("crosshair", true);
+                setOption("cps", false);
+                setOption("vitals", false);
+                setOption("keystrokes", false);
+                setOption("coordinates", false);
+                setOption("direction", false);
+                setOption("hunger", false);
+                setOption("saturation", false);
+                setOption("ping", false);
+                setOption("effects", false);
+                setOption("arraylist", false);
+            }
+            case "performance" -> {
+                setOption("fps_boost", true);
+                setOption("hud", false);
+                setOption("crosshair", true);
+                setOption("cps", false);
+                setOption("vitals", false);
+                setOption("keystrokes", false);
+                setOption("arraylist", false);
+            }
+            default -> { return; }
+        }
+        saveConfig();
+    }
+
     static void setFpsBoostEnabled(boolean enabled) {
         if (fpsBoostEnabled == enabled) return;
         Minecraft client = Minecraft.getInstance();
