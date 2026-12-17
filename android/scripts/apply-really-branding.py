@@ -278,7 +278,7 @@ launcher_model.write_text(launcher_model_source, encoding="utf-8")
 
 main_activity = project / "app/src/main/kotlin/net/millida/launcher/MainActivity.kt"
 main_activity_source = main_activity.read_text(encoding="utf-8")
-main_activity_source = main_activity_source.replace("                                AmbientLayer(state, model)\\n", "", 1)
+main_activity_source = main_activity_source.replace("AmbientLayer(state, model)", "", 1)
 onboarding_block = """                                if (state.onboarding) {
                                     val supportState by model.support.state.collectAsState()
                                     Onboarding(
@@ -298,7 +298,7 @@ onboarding_block = """                                if (state.onboarding) {
 if onboarding_block not in main_activity_source:
     raise SystemExit("Could not find first-run onboarding UI block")
 main_activity_source = main_activity_source.replace(onboarding_block, "", 1)
-main_activity_source = main_activity_source.replace("                                if (!state.onboarding && state.releaseNotes == null) ShopWelcome(model)\\n", "", 1)
+main_activity_source = main_activity_source.replace("ShopWelcome(model)", "", 1)
 main_activity.write_text(main_activity_source, encoding="utf-8")
 print("Removed Millida first-run slideshow, welcome splash, lobby tour, and shop welcome prompt; Frozen opens its own dashboard directly.")
 
