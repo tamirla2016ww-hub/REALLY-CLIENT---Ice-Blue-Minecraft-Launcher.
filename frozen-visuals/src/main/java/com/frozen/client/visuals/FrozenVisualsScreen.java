@@ -153,6 +153,11 @@ public final class FrozenVisualsScreen extends Screen {
     }
 
     @Override
+    protected void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        // Frozen draws its own dim overlay; skip vanilla blur to avoid the 1.21.11 double-blur crash.
+    }
+
+    @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         // Do not call renderBackground: Minecraft 1.21.11 already applies the screen blur,
         // and calling it here can trigger 'Can only blur once per frame'.
