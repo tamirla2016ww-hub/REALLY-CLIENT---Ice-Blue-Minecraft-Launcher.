@@ -15,7 +15,6 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.ParticleStatus;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.Identifier;
@@ -36,7 +35,6 @@ public final class FrozenVisuals implements ClientModInitializer {
     private static boolean pingEnabled = true;
     private static boolean effectsEnabled = true;
     private static boolean fpsBoostEnabled;
-    private static ParticleStatus previousParticles;
     private static CloudStatus previousClouds;
     private static boolean previousEntityShadows;
     private static int previousRenderDistance;
@@ -221,18 +219,15 @@ public final class FrozenVisuals implements ClientModInitializer {
         if (fpsBoostEnabled == enabled) return;
         Minecraft client = Minecraft.getInstance();
         if (enabled) {
-            previousParticles = client.options.particles().get();
             previousClouds = client.options.cloudStatus().get();
             previousEntityShadows = client.options.entityShadows().get();
             previousRenderDistance = client.options.renderDistance().get();
             previousSimulationDistance = client.options.simulationDistance().get();
-            client.options.particles().set(ParticleStatus.MINIMAL);
             client.options.cloudStatus().set(CloudStatus.OFF);
             client.options.entityShadows().set(false);
             client.options.renderDistance().set(Math.min(previousRenderDistance, 8));
             client.options.simulationDistance().set(Math.min(previousSimulationDistance, 5));
         } else {
-            if (previousParticles != null) client.options.particles().set(previousParticles);
             if (previousClouds != null) client.options.cloudStatus().set(previousClouds);
             client.options.entityShadows().set(previousEntityShadows);
             if (previousRenderDistance > 0) client.options.renderDistance().set(previousRenderDistance);
