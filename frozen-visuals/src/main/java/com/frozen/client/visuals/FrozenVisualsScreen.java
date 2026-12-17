@@ -158,6 +158,12 @@ public final class FrozenVisualsScreen extends Screen {
     }
 
     @Override
+    protected void renderBlurredBackground(GuiGraphics graphics) {
+        // Minecraft 1.21.11 applies blur through this separate hook.
+        // Keep it disabled for this custom panel to prevent the duplicate-blur crash.
+    }
+
+    @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         // Do not call renderBackground: Minecraft 1.21.11 already applies the screen blur,
         // and calling it here can trigger 'Can only blur once per frame'.
