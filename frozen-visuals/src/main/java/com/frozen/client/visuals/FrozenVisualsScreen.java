@@ -13,7 +13,8 @@ public final class FrozenVisualsScreen extends Screen {
             {"hud", "screen.frozen_visuals.tab.hud"},
             {"utilities", "screen.frozen_visuals.tab.utilities"},
             {"markers", "screen.frozen_visuals.tab.markers"},
-            {"configs", "screen.frozen_visuals.tab.configs"}
+            {"configs", "screen.frozen_visuals.tab.configs"},
+            {"binds", "screen.frozen_visuals.tab.binds"}
     };
 
     private static final String[][] OPTIONS = {
@@ -67,10 +68,25 @@ public final class FrozenVisualsScreen extends Screen {
                     .bounds(x, tabY, tabWidth, 22).build());
         }
 
+        if (selectedTab.equals("binds")) {
+            int y = tabY + 36;
+            int rowGap = 34;
+            addRenderableWidget(Button.builder(Component.translatable("screen.frozen_visuals.preset.pvp"),
+                    button -> FrozenVisuals.applyPreset("pvp"))
+                    .bounds(innerLeft, y, innerWidth, 25).build());
+            addRenderableWidget(Button.builder(Component.translatable("screen.frozen_visuals.preset.minimal"),
+                    button -> FrozenVisuals.applyPreset("minimal"))
+                    .bounds(innerLeft, y + rowGap, innerWidth, 25).build());
+            addRenderableWidget(Button.builder(Component.translatable("screen.frozen_visuals.preset.performance"),
+                    button -> FrozenVisuals.applyPreset("performance"))
+                    .bounds(innerLeft, y + rowGap * 2, innerWidth, 25).build());
+        }
+
         List<String[]> visible = new ArrayList<>();
         for (String[] option : OPTIONS) {
             if (option[2].equals(selectedTab)) visible.add(option);
         }
+        if (selectedTab.equals("binds")) visible.clear();
 
         int columns = panelWidth >= 350 ? 2 : 1;
         int gap = 7;
