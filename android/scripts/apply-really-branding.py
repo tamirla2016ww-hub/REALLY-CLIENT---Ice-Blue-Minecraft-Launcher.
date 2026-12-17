@@ -17,7 +17,22 @@ source = theme.read_text(encoding="utf-8")
 old = 'accentId: String = "green"'
 if old not in source:
     raise SystemExit("Could not find the default accent setting in Millida Theme.kt")
-theme.write_text(source.replace(old, 'accentId: String = "blue"', 1), encoding="utf-8")
+source = source.replace(old, 'accentId: String = "blue"', 1)
+# Frozen dark palette: deep navy surfaces with ice-blue accent instead of Millida green.
+for before, after in {
+    "Color(0xFF161718)": "Color(0xFF06152F)",
+    "Color(0xFF1E1F20)": "Color(0xFF0A2144)",
+    "Color(0xFF26272A)": "Color(0xFF0D2B57)",
+    "Color(0xFF2A2B2E)": "Color(0xFF123568)",
+    "Color(0xFF131314)": "Color(0xFF041026)",
+    "Color(0xFFEDEFEE)": "Color(0xFFEAFBFF)",
+    "Color(0xFF5EC64D)": "Color(0xFF28CFFF)",
+    "Color(0x215EC64D)": "Color(0x2428CFFF)",
+    "Color(0xFF334D32)": "Color(0xFF123B66)",
+    "Color(0xFF11240E)": "Color(0xFF061D3C)",
+}.items():
+    source = source.replace(before, after)
+theme.write_text(source, encoding="utf-8")
 
 gradle = project / "app/build.gradle.kts"
 source = gradle.read_text(encoding="utf-8")
@@ -59,18 +74,26 @@ if count != 1:
     raise SystemExit("Could not find the launcher icon background color")
 colors.write_text(color_source, encoding="utf-8")
 
+# Use Frozen's snowflake-F mark for both the app icon and in-launcher brand.
+frozen_emblem = '''<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#00000000" android:strokeColor="#78EFFF"
+        android:strokeWidth="3.2" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M54,8 L54,100 M8,54 L100,54 M21.5,21.5 L86.5,86.5 M86.5,21.5 L21.5,86.5
+        M54,8 L45,20 M54,8 L63,20 M54,100 L45,88 M54,100 L63,88
+        M8,54 L20,45 M8,54 L20,63 M100,54 L88,45 M100,54 L88,63
+        M21.5,21.5 L22,37 M21.5,21.5 L37,22 M86.5,86.5 L86,71 M86.5,86.5 L71,86
+        M86.5,21.5 L71,22 M86.5,21.5 L86,37 M21.5,86.5 L37,86 M21.5,86.5 L22,71"/>
+    <path android:fillColor="#00000000" android:strokeColor="#D9FCFF"
+        android:strokeWidth="4.2" android:strokeLineCap="square" android:strokeLineJoin="round"
+        android:pathData="M42,34 H70 V43 H51 V50 H66 V59 H51 V76 H42 Z"/>
+</vector>
+'''
 glyph = project / "app/src/main/res/drawable/ic_launcher_glyph.xml"
-glyph.write_text(
-    '<?xml version="1.0" encoding="utf-8"?>\n'
-    '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
-    '    android:width="108dp" android:height="108dp"\n'
-    '    android:viewportWidth="108" android:viewportHeight="108">\n'
-    '    <path android:fillColor="#FFFFFFFF" android:pathData="'
-    'M24,20h16v68H24z M40,20h32v14H40z M72,34h12v24H72z '
-    'M40,48h32v14H40z M54,62h17v13H54z M67,72h17v16H67z" />\n'
-    '</vector>\n',
-    encoding="utf-8",
-)
+glyph.write_text(frozen_emblem, encoding="utf-8")
+(project / "app/src/main/res/drawable/ic_brand_logo.xml").write_text(frozen_emblem, encoding="utf-8")
 # Replace the upstream wordmark in the actual launcher UI, not only the Android app label.
 brand_mark = project / "app/src/main/kotlin/net/millida/launcher/ui/BrandMark.kt"
 brand_source = brand_mark.read_text(encoding="utf-8")
