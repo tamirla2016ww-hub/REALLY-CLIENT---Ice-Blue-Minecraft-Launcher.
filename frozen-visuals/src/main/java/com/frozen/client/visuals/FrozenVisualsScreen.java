@@ -24,6 +24,7 @@ public final class FrozenVisualsScreen extends Screen {
             {"ice_trail", "screen.frozen_visuals.ice_trail", "visuals"},
             {"sword_trail", "screen.frozen_visuals.sword_trail", "visuals"},
             {"spray", "screen.frozen_visuals.spray", "visuals"},
+            {"jump_circle", "Круг при прыжке", "visuals"},
             {"keystrokes", "screen.frozen_visuals.keystrokes", "hud"},
             {"cps", "screen.frozen_visuals.cps", "hud"},
             {"vitals", "screen.frozen_visuals.vitals", "hud"},
@@ -229,7 +230,9 @@ public final class FrozenVisualsScreen extends Screen {
 
         if (selectedTab.equals("emotes")) {
             String kind = "spray".equals(FrozenVisuals.getSelectedEmoteType()) ? "Спрей" : "Танец";
-            String state = FrozenVisuals.isEmotePlaying() ? "выбран (анимация ещё в разработке)" : "не активен";
+            String state = "spray".equals(FrozenVisuals.getSelectedEmoteType())
+                    ? "локальный эффект частиц"
+                    : (FrozenVisuals.isEmotePlaying() ? "выбран (движение модели ещё в разработке)" : "не активен");
             graphics.drawCenteredString(font,
                     Component.literal("Выбрано: " + kind + " — " + FrozenVisuals.getSelectedEmote()),
                     this.width / 2, panelTop + panelHeight - 54, 0xFFB8EFFF);
