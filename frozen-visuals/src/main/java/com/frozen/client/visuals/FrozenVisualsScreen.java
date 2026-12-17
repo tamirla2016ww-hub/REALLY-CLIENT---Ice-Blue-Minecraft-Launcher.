@@ -60,7 +60,6 @@ public final class FrozenVisualsScreen extends Screen {
         int innerLeft = panelLeft + 12;
         int innerWidth = panelWidth - 24;
         int tabGap = 4;
-        int tabWidth = (innerWidth - tabGap * (TABS.length - 1)) / TABS.length;
         int tabY = panelTop + 39;
         int tabColumns = 4;
         int tabWidth = (innerWidth - tabGap * (tabColumns - 1)) / tabColumns;
