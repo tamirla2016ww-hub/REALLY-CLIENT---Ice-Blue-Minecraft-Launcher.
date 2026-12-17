@@ -206,7 +206,7 @@ public final class FrozenVisuals implements ClientModInitializer {
                     double trailY = client.player.getY() + 0.12;
                     client.level.addParticle(ParticleTypes.END_ROD, trailX + sideX, trailY, trailZ + sideZ, backX * 0.006, 0.018, backZ * 0.006);
                     client.level.addParticle(ParticleTypes.END_ROD, trailX - sideX, trailY + 0.08, trailZ - sideZ, backX * 0.006, 0.018, backZ * 0.006);
-                    client.level.addParticle(ParticleTypes.SNOWFLAKE, trailX, trailY + 0.16, trailZ, 0.0, 0.025, 0.0);
+                    client.level.addParticle(ParticleTypes.SOUL_FIRE_FLAME, trailX, trailY + 0.16, trailZ, 0.0, 0.025, 0.0);
                     if (cosmeticTick % 4 == 0) {
                         client.level.addParticle(ParticleTypes.END_ROD, trailX, trailY + 0.25, trailZ, 0.0, 0.012, 0.0);
                     }
@@ -565,7 +565,7 @@ public final class FrozenVisuals implements ClientModInitializer {
             double pz = baseZ + sideZ * offset;
             client.level.addParticle(ParticleTypes.END_ROD, px, py, pz,
                     sideX * 0.008, 0.012, sideZ * 0.008);
-            if (i % 2 == 0) client.level.addParticle(ParticleTypes.SNOWFLAKE,
+            if (i % 2 == 0) client.level.addParticle(ParticleTypes.SOUL_FIRE_FLAME,
                     px, py + 0.035, pz, sideX * 0.004, 0.018, sideZ * 0.004);
         }
     }
@@ -713,6 +713,16 @@ public final class FrozenVisuals implements ClientModInitializer {
             }
         }
         graphics.pose().popMatrix();
+    }
+
+    private static void drawKey(GuiGraphics graphics, Minecraft client, String key, int x, int y, boolean pressed) {
+        int fill = pressed ? 0xFF176B91 : 0xCC10283D;
+        int edge = pressed ? 0xFF8BE5FF : 0xFF397B9A;
+        graphics.fill(x, y, x + 20, y + 11, edge);
+        graphics.fill(x + 1, y + 1, x + 19, y + 10, fill);
+        int textWidth = client.font.width(key);
+        graphics.drawString(client.font, key, x + (20 - textWidth) / 2, y + 2,
+                pressed ? 0xFFFFFFFF : 0xFFBCEEFF, true);
     }
 
     private static void drawHudRow(GuiGraphics graphics, Minecraft client, int x, int y,
