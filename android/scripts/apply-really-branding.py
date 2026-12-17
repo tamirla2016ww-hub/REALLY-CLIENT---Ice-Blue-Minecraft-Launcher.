@@ -1095,15 +1095,15 @@ print("Installed Frozen portrait dashboard and connected its Play button to the 
 # Give every Frozen navigation destination its own real launcher route.
 wide_actions = project / "app/src/main/kotlin/net/millida/launcher/ui/home/WideLobby.kt"
 wide_source = wide_actions.read_text(encoding="utf-8")
-feedback_marker = "    val onFeedback: () -> Unit,\\n)"
+feedback_marker = "    val onFeedback: () -> Unit,\n)"
 if feedback_marker not in wide_source:
     raise SystemExit("Could not extend WideLobbyActions for Frozen catalog navigation")
 wide_source = wide_source.replace(
     feedback_marker,
-    "    val onFeedback: () -> Unit,\\n"
-    "    val onMods: () -> Unit = onPick,\\n"
-    "    val onResources: () -> Unit = onPick,\\n"
-    "    val onShaders: () -> Unit = onPick,\\n)",
+    "    val onFeedback: () -> Unit,\n"
+    "    val onMods: () -> Unit = onPick,\n"
+    "    val onResources: () -> Unit = onPick,\n"
+    "    val onShaders: () -> Unit = onPick,\n)",
     1,
 )
 wide_actions.write_text(wide_source, encoding="utf-8")
@@ -1114,9 +1114,9 @@ if feedback_call not in home_source:
     raise SystemExit("Could not locate WideLobbyActions call to connect Frozen catalog routes")
 home_source = home_source.replace(
     feedback_call,
-    feedback_call + "\\n"
-    "                onMods = { model.open(Screen.CATALOG); model.catalogModel.setTab(CatalogTab.MODS) },\\n"
-    "                onResources = { model.open(Screen.CATALOG); model.catalogModel.setTab(CatalogTab.RESOURCE_PACKS) },\\n"
+    feedback_call + "\n"
+    "                onMods = { model.open(Screen.CATALOG); model.catalogModel.setTab(CatalogTab.MODS) },\n"
+    "                onResources = { model.open(Screen.CATALOG); model.catalogModel.setTab(CatalogTab.RESOURCE_PACKS) },\n"
     "                onShaders = { model.open(Screen.CATALOG); model.catalogModel.setTab(CatalogTab.SHADERS) },",
     1,
 )
@@ -1125,9 +1125,9 @@ if phone_call not in home_source:
     raise SystemExit("Could not locate FrozenPhoneHome callbacks")
 home_source = home_source.replace(
     phone_call,
-    phone_call + "\\n"
-    "            onMods = { model.open(Screen.CATALOG); model.catalogModel.setTab(CatalogTab.MODS) },\\n"
-    "            onResources = { model.open(Screen.CATALOG); model.catalogModel.setTab(CatalogTab.RESOURCE_PACKS) },\\n"
+    phone_call + "\n"
+    "            onMods = { model.open(Screen.CATALOG); model.catalogModel.setTab(CatalogTab.MODS) },\n"
+    "            onResources = { model.open(Screen.CATALOG); model.catalogModel.setTab(CatalogTab.RESOURCE_PACKS) },\n"
     "            onShaders = { model.open(Screen.CATALOG); model.catalogModel.setTab(CatalogTab.SHADERS) },",
     1,
 )
@@ -1148,24 +1148,24 @@ wide_file.write_text(wide_ui, encoding="utf-8")
 phone_file = project / "app/src/main/kotlin/net/millida/launcher/ui/home/FrozenPhoneHome.kt"
 phone_ui = phone_file.read_text(encoding="utf-8")
 phone_ui = phone_ui.replace(
-    "    onCharacter: () -> Unit,\\n)",
-    "    onCharacter: () -> Unit,\\n"
-    "    onMods: () -> Unit,\\n"
-    "    onResources: () -> Unit,\\n"
-    "    onShaders: () -> Unit,\\n)",
+    "    onCharacter: () -> Unit,\n)",
+    "    onCharacter: () -> Unit,\n"
+    "    onMods: () -> Unit,\n"
+    "    onResources: () -> Unit,\n"
+    "    onShaders: () -> Unit,\n)",
     1,
 )
 phone_ui = phone_ui.replace(
-    '                PhoneTile("⚙", "Настройки", "Параметры игры", Modifier.weight(1f), onSettings)\\n',
-    '                PhoneTile("⚙", "Настройки", "Параметры игры", Modifier.weight(1f), onSettings)\\n'
-    '            }\\n'
-    '            Spacer(Modifier.height(9.dp))\\n'
-    '            Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {\\n'
-    '                PhoneTile("✦", "Моды", "Каталог модов", Modifier.weight(1f), onMods)\\n'
-    '                PhoneTile("▧", "Ресурспаки", "Текстуры", Modifier.weight(1f), onResources)\\n'
-    '            }\\n'
-    '            Spacer(Modifier.height(9.dp))\\n'
-    '            PhoneTile("❄", "Шейдеры", "Освещение", Modifier.fillMaxWidth(), onShaders)\\n',
+    '                PhoneTile("⚙", "Настройки", "Параметры игры", Modifier.weight(1f), onSettings)\n',
+    '                PhoneTile("⚙", "Настройки", "Параметры игры", Modifier.weight(1f), onSettings)\n'
+    '            }\n'
+    '            Spacer(Modifier.height(9.dp))\n'
+    '            Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {\n'
+    '                PhoneTile("✦", "Моды", "Каталог модов", Modifier.weight(1f), onMods)\n'
+    '                PhoneTile("▧", "Ресурспаки", "Текстуры", Modifier.weight(1f), onResources)\n'
+    '            }\n'
+    '            Spacer(Modifier.height(9.dp))\n'
+    '            PhoneTile("❄", "Шейдеры", "Освещение", Modifier.fillMaxWidth(), onShaders)\n',
     1,
 )
 phone_file.write_text(phone_ui, encoding="utf-8")
