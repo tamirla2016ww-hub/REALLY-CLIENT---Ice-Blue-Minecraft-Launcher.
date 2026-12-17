@@ -299,6 +299,17 @@ if onboarding_block not in main_activity_source:
     raise SystemExit("Could not find first-run onboarding UI block")
 main_activity_source = main_activity_source.replace(onboarding_block, "", 1)
 main_activity_source = main_activity_source.replace("if (!state.onboarding && state.releaseNotes == null) ShopWelcome(model)", "", 1)
+millida_offer_block = """                                if (state.millidaModOffer != null) {
+                                    MillidaModOfferDialog(
+                                        onInstall = model::acceptMillidaModOffer,
+                                        onDecline = model::declineMillidaModOffer,
+                                        onCancel = model::cancelMillidaModOffer,
+                                    )
+                                }
+"""
+if millida_offer_block not in main_activity_source:
+    raise SystemExit("Could not find Millida startup offer dialog")
+main_activity_source = main_activity_source.replace(millida_offer_block, "", 1)
 main_activity.write_text(main_activity_source, encoding="utf-8")
 print("Removed Millida first-run slideshow, welcome splash, lobby tour, and shop welcome prompt; Frozen opens its own dashboard directly.")
 
