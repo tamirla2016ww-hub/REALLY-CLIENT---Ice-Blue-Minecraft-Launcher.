@@ -25,6 +25,7 @@ public final class FrozenVisuals implements ClientModInitializer {
     private static int PANEL = 0xB8102238;
     private static String activeTheme = "ice";
     private static int hudScaleLevel = 1;
+    private static int hudX = 8, hudY = 8, arrayListX = 0, arrayListY = 8;
     private static final float[] HUD_SCALES = {0.75f, 1.0f, 1.25f};
     private static final long CPS_WINDOW_MS = 1_000L;
     private static boolean hudEnabled = true;
@@ -307,6 +308,14 @@ public final class FrozenVisuals implements ClientModInitializer {
         return hudScaleLevel;
     }
 
+    static int[] getEditorPositions() { return new int[]{hudX, hudY, arrayListX, arrayListY}; }
+
+    static void setEditorPositions(int x, int y, int listX, int listY) {
+        hudX = Math.max(0, x); hudY = Math.max(0, y);
+        arrayListX = Math.max(0, listX); arrayListY = Math.max(0, listY);
+        saveConfig();
+    }
+
     static void setHudScaleLevel(int level) {
         hudScaleLevel = Math.max(0, Math.min(2, level));
         saveConfig();
@@ -423,6 +432,10 @@ public final class FrozenVisuals implements ClientModInitializer {
             arrayListEnabled = Boolean.parseBoolean(properties.getProperty("arraylist", "true"));
             applyThemeWithoutSaving(properties.getProperty("theme", "ice"));
             hudScaleLevel = Math.max(0, Math.min(2, Integer.parseInt(properties.getProperty("hud_scale", "1"))));
+            hudX = Math.max(0, Integer.parseInt(properties.getProperty("hud_x", "8")));
+            hudY = Math.max(0, Integer.parseInt(properties.getProperty("hud_y", "8")));
+            arrayListX = Math.max(0, Integer.parseInt(properties.getProperty("arraylist_x", "0")));
+            arrayListY = Math.max(0, Integer.parseInt(properties.getProperty("arraylist_y", "8")));
             boolean savedFpsBoost = Boolean.parseBoolean(properties.getProperty("fps_boost", "false"));
             fpsBoostEnabled = false;
             fpsBoostNeedsApply = savedFpsBoost;
@@ -470,6 +483,10 @@ public final class FrozenVisuals implements ClientModInitializer {
         properties.setProperty("arraylist", Boolean.toString(arrayListEnabled));
         properties.setProperty("theme", activeTheme);
         properties.setProperty("hud_scale", Integer.toString(hudScaleLevel));
+        properties.setProperty("hud_x", Integer.toString(hudX));
+        properties.setProperty("hud_y", Integer.toString(hudY));
+        properties.setProperty("arraylist_x", Integer.toString(arrayListX));
+        properties.setProperty("arraylist_y", Integer.toString(arrayListY));
         properties.setProperty("fps_boost", Boolean.toString(fpsBoostEnabled));
         try {
             Files.createDirectories(CONFIG_FILE.getParent());
@@ -530,8 +547,8 @@ public final class FrozenVisuals implements ClientModInitializer {
         graphics.pose().pushPose();
         float hudScale = HUD_SCALES[hudScaleLevel];
         graphics.pose().scale(hudScale, hudScale, 1.0f);
-        int x = 8;
-        int y = 8;
+        int x = hudX;
+        int y = hudY;
         int height = 18 + (keystrokesEnabled ? 28 : 0) + (cpsEnabled ? 14 : 0) + (vitalsEnabled ? 14 : 0) + (coordinatesEnabled ? 14 : 0) + (directionEnabled ? 14 : 0) + (hungerEnabled ? 14 : 0) + (saturationEnabled ? 14 : 0) + (pingEnabled ? 14 : 0) + (effectsEnabled ? 14 : 0);
         int panelWidth = Math.max(112, client.font.width("XYZ -1234567.8 / -1234567.8 / -1234567.8") + 14);
         panelWidth = Math.min(panelWidth, Math.max(112, client.getWindow().getGuiScaledWidth() - 16));
@@ -614,12 +631,13 @@ public final class FrozenVisuals implements ClientModInitializer {
         if (swordTrailEnabled) modules.add("SWORD TRAIL");
         if (sprayEnabled) modules.add("SNOW SPRAY");
         if (fpsBoostEnabled) modules.add("FPS BOOST");
-        int right = client.getWindow().getGuiScaledWidth() - 8;
-        int listY = 8;
+        int listX = arrayListX == 0 ? Math.max(8, client.getWindow().getGuiScaledWidth() - 150) : arrayListX;
+        int listY = arrayListY;
         for (String module : modules) {
             String label = module;
             int textWidth = client.font.width(label);
-            int left = right - textWidth - 12;
+            int left = listX;
+            int right = left + textWidth + 12;
             graphics.fill(left, listY, right, listY + 13, 0xA90B192B);
             graphics.fill(right - 2, listY, right, listY + 13, ICE);
             graphics.drawString(client.font, label, left + 5, listY + 3, 0xFFEAF9FF, false);
