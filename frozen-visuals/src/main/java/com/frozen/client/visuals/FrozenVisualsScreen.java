@@ -63,7 +63,7 @@ public final class FrozenVisualsScreen extends Screen {
         int sidebarWidth = Math.min(124, Math.max(96, panelWidth / 4));
         int innerLeft = panelLeft + sidebarWidth + 10;
         int innerWidth = panelWidth - sidebarWidth - 22;
-        int tabY = panelTop + 43;
+        int tabY = panelTop + 66;
         String[] compactTabLabels = {"VISUALS", "HUD", "UTILS", "MARKERS", "CONFIG", "BINDS", "EMOTES"};
         for (int i = 0; i < TABS.length; i++) {
             final String tab = TABS[i][0];
@@ -232,7 +232,7 @@ public final class FrozenVisualsScreen extends Screen {
                 panelLeft + 12, panelTop + 45, 0xFF65CFF5);
         int selectedIndex = 0;
         for (int i = 0; i < TABS.length; i++) if (TABS[i][0].equals(selectedTab)) selectedIndex = i;
-        int selectedY = panelTop + 43 + selectedIndex * 27;
+        int selectedY = panelTop + 66 + selectedIndex * 27;
         graphics.fill(panelLeft + 7, selectedY, panelLeft + sidebarWidth - 7, selectedY + 23, 0xAA14506B);
         graphics.fill(panelLeft + 7, selectedY, panelLeft + 10, selectedY + 23, 0xFF79DFFF);
         graphics.drawString(font, Component.literal(selectedTab.toUpperCase(java.util.Locale.ROOT)),
