@@ -25,14 +25,14 @@ public final class FrozenHudEditorScreen extends Screen {
         renderBackground(g, mouseX, mouseY, partialTick);
         g.fill(0, 0, width, height, 0x99030B18);
         g.drawCenteredString(font, "FROZEN HUD EDITOR", width / 2, 12, 0xFF8BE5FF);
-        g.drawCenteredString(font, "Перетащи блоки пальцем или мышью · Готово — сохранить", width / 2, 26, 0xFFEAF9FF);
+        g.drawCenteredString(font, "ПРЕДПРОСМОТР · Перетащи блоки пальцем или мышью · Закрой для сохранения", width / 2, 26, 0xFFEAF9FF);
         g.fill(hudX - 2, hudY - 2, hudX + 154, hudY + 78, 0xFF39CFFF);
         g.fill(hudX, hudY, hudX + 150, hudY + 76, 0xB8102238);
         g.fill(hudX, hudY, hudX + 150, hudY + 2, 0xFF79DFFF);
-        g.drawString(font, "FROZEN     FPS 120", hudX + 7, hudY + 7, 0xFF8BE5FF, false);
+        g.drawString(font, "FROZEN     FPS --", hudX + 7, hudY + 7, 0xFF8BE5FF, false);
         g.drawString(font, "W  A  S  D", hudX + 7, hudY + 23, 0xFFFFFFFF, false);
-        g.drawString(font, "CPS L:8 R:2", hudX + 7, hudY + 37, 0xFFFFFFFF, false);
-        g.drawString(font, "HP 20  ARM 20", hudX + 7, hudY + 51, 0xFFFFFFFF, false);
+        g.drawString(font, "CPS L:-- R:--", hudX + 7, hudY + 37, 0xFFFFFFFF, false);
+        g.drawString(font, "HP --  ARM --", hudX + 7, hudY + 51, 0xFFFFFFFF, false);
         g.fill(listX - 2, listY - 2, listX + 128, listY + 49, 0xFF39CFFF);
         g.fill(listX, listY, listX + 124, listY + 45, 0xA90B192B);
         g.fill(listX + 122, listY, listX + 124, listY + 45, 0xFF79DFFF);
