@@ -259,8 +259,9 @@ public final class FrozenVisuals implements ClientModInitializer {
             saturationEnabled = Boolean.parseBoolean(properties.getProperty("saturation", "true"));
             pingEnabled = Boolean.parseBoolean(properties.getProperty("ping", "true"));
             effectsEnabled = Boolean.parseBoolean(properties.getProperty("effects", "true"));
-            fpsBoostEnabled = Boolean.parseBoolean(properties.getProperty("fps_boost", "false"));
-            fpsBoostNeedsApply = fpsBoostEnabled;
+            boolean savedFpsBoost = Boolean.parseBoolean(properties.getProperty("fps_boost", "false"));
+            fpsBoostEnabled = false;
+            fpsBoostNeedsApply = savedFpsBoost;
         } catch (IOException exception) {
             System.err.println("[Frozen Visuals] Could not read config: " + exception.getMessage());
         }
