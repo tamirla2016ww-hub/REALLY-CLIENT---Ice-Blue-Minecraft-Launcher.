@@ -13,7 +13,7 @@
   "key.frozen_visuals.toggle_effects": "Включить/выключить отображение эффектов",
   "key.frozen_visuals.open_menu": "Открыть меню Frozen Visuals",
   "screen.frozen_visuals.title": "ВИЗУАЛЫ FROZEN",
-  "screen.frozen_visuals.hint": "Нажми G, чтобы открыть меню",
+  "screen.frozen_visuals.hint": "Right Shift — меню. Клавиши меняются в Настройки → Управление → Визуалы Frozen.",
   "screen.frozen_visuals.done": "Готово",
   "screen.frozen_visuals.toggle": "%s: %s",
   "screen.frozen_visuals.on": "ВКЛ",
