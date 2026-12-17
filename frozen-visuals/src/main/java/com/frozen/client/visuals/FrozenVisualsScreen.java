@@ -99,6 +99,9 @@ public final class FrozenVisualsScreen extends Screen {
             addRenderableWidget(Button.builder(hudScaleLabel(),
                     button -> { FrozenVisuals.setHudScaleLevel((FrozenVisuals.getHudScaleLevel() + 1) % 3); button.setMessage(hudScaleLabel()); })
                     .bounds(innerLeft, themeY + 34, innerWidth, 25).build());
+            addRenderableWidget(Button.builder(Component.literal("Редактор HUD: перетащи блоки"),
+                    button -> Minecraft.getInstance().setScreen(new FrozenHudEditorScreen(this)))
+                    .bounds(innerLeft, themeY + 68, innerWidth, 25).build());
         }
 
         List<String[]> visible = new ArrayList<>();
