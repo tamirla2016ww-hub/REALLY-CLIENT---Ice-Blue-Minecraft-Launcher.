@@ -32,6 +32,10 @@ public final class FrozenVisualsScreen extends Screen {
     };
 
     private String selectedTab = "visuals";
+    private int panelLeft;
+    private int panelTop;
+    private int panelWidth;
+    private int panelHeight;
 
     public FrozenVisualsScreen() {
         super(Component.translatable("screen.frozen_visuals.title"));
@@ -40,19 +44,25 @@ public final class FrozenVisualsScreen extends Screen {
     @Override
     protected void init() {
         clearWidgets();
-        int margin = 10;
-        int sidebarWidth = Math.max(76, Math.min(112, this.width / 4));
-        int contentLeft = margin + sidebarWidth + 10;
-        int contentWidth = Math.max(100, this.width - contentLeft - margin);
-        int top = 48;
+
+        // A centered, floating control panel instead of a permanent left sidebar.
+        panelWidth = Math.min(440, Math.max(250, this.width - 24));
+        panelHeight = Math.min(310, Math.max(210, this.height - 24));
+        panelLeft = (this.width - panelWidth) / 2;
+        panelTop = (this.height - panelHeight) / 2;
+
+        int innerLeft = panelLeft + 12;
+        int innerWidth = panelWidth - 24;
+        int tabGap = 4;
+        int tabWidth = (innerWidth - tabGap * (TABS.length - 1)) / TABS.length;
+        int tabY = panelTop + 43;
 
         for (int i = 0; i < TABS.length; i++) {
             final String tab = TABS[i][0];
-            int y = top + i * 30;
-            addRenderableWidget(Button.builder(
-                    Component.translatable(TABS[i][1]),
+            int x = innerLeft + i * (tabWidth + tabGap);
+            addRenderableWidget(Button.builder(Component.translatable(TABS[i][1]),
                     button -> { selectedTab = tab; rebuildWidgets(); })
-                    .bounds(margin, y, sidebarWidth, 25).build());
+                    .bounds(x, tabY, tabWidth, 22).build());
         }
 
         List<String[]> visible = new ArrayList<>();
@@ -60,23 +70,29 @@ public final class FrozenVisualsScreen extends Screen {
             if (option[2].equals(selectedTab)) visible.add(option);
         }
 
-        int rowHeight = Math.min(30, Math.max(22, (this.height - 92) / Math.max(1, visible.size())));
-        int buttonHeight = Math.min(26, rowHeight - 2);
+        int columns = panelWidth >= 350 ? 2 : 1;
+        int gap = 7;
+        int rowHeight = 29;
+        int buttonWidth = (innerWidth - gap * (columns - 1)) / columns;
+        int optionsTop = tabY + 32;
         for (int i = 0; i < visible.size(); i++) {
             String[] option = visible.get(i);
             String key = option[0];
             String labelKey = option[1];
-            int y = top + i * rowHeight;
+            int col = i % columns;
+            int row = i / columns;
+            int x = innerLeft + col * (buttonWidth + gap);
+            int y = optionsTop + row * rowHeight;
             addRenderableWidget(Button.builder(toggleText(labelKey, FrozenVisuals.getOption(key)), button -> {
                         boolean next = !FrozenVisuals.getOption(key);
                         FrozenVisuals.setOption(key, next);
                         button.setMessage(toggleText(labelKey, next));
                     })
-                    .bounds(contentLeft, y, contentWidth, buttonHeight).build());
+                    .bounds(x, y, buttonWidth, 24).build());
         }
 
         addRenderableWidget(Button.builder(Component.translatable("screen.frozen_visuals.done"), button -> onClose())
-                .bounds(this.width - margin - 90, this.height - 30, 90, 20).build());
+                .bounds(panelLeft + panelWidth - 94, panelTop + panelHeight - 31, 82, 20).build());
     }
 
     private static Component toggleText(String labelKey, boolean enabled) {
@@ -88,15 +104,22 @@ public final class FrozenVisualsScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics, mouseX, mouseY, partialTick);
-        int sidebarWidth = Math.max(76, Math.min(112, this.width / 4));
-        graphics.fill(0, 0, this.width, this.height, 0xD9061428);
-        graphics.fill(0, 0, sidebarWidth + 20, this.height, 0xD90A2342);
-        graphics.fill(sidebarWidth + 20, 0, sidebarWidth + 21, this.height, 0xFF36CFFF);
-        graphics.drawString(font, Component.literal("❄ FROZEN"), 12, 13, 0xFF79DFFF, false);
-        graphics.drawString(font, Component.translatable("screen.frozen_visuals.title"),
-                sidebarWidth + 32, 16, 0xFFEAFBFF, false);
-        graphics.drawString(font, Component.translatable("screen.frozen_visuals.hint"),
-                sidebarWidth + 32, 30, 0xFF9DC8E4, false);
+
+        // Dim the world and draw a centered ice-blue glass-style panel.
+        graphics.fill(0, 0, this.width, this.height, 0x99030B18);
+        graphics.fill(panelLeft - 1, panelTop - 1, panelLeft + panelWidth + 1,
+                panelTop + panelHeight + 1, 0xFF39CFFF);
+        graphics.fill(panelLeft, panelTop, panelLeft + panelWidth, panelTop + panelHeight, 0xF00B192B);
+        graphics.fill(panelLeft + 1, panelTop + 1, panelLeft + panelWidth - 1,
+                panelTop + 3, 0xFF79DFFF);
+        graphics.fill(panelLeft + 10, panelTop + 34, panelLeft + panelWidth - 10,
+                panelTop + 35, 0xFF245477);
+
+        graphics.drawCenteredString(font, Component.literal("❄ FROZEN VISUALS"),
+                this.width / 2, panelTop + 12, 0xFF8BE5FF);
+        graphics.drawCenteredString(font, Component.translatable("screen.frozen_visuals.hint"),
+                this.width / 2, panelTop + 24, 0xFFB8D9EA);
+
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
