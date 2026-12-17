@@ -154,7 +154,8 @@ public final class FrozenVisualsScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics, mouseX, mouseY, partialTick);
+        // Do not call renderBackground: Minecraft 1.21.11 already applies the screen blur,
+        // and calling it here can trigger 'Can only blur once per frame'.
 
         // Dim the world and draw a centered ice-blue glass-style panel.
         graphics.fill(0, 0, this.width, this.height, 0x99030B18);
