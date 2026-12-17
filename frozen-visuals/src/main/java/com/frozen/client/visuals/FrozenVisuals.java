@@ -544,9 +544,9 @@ public final class FrozenVisuals implements ClientModInitializer {
         Minecraft client = Minecraft.getInstance();
         if (!hudEnabled || client.player == null || client.options.hideGui) return;
 
-        graphics.pose().pushPose();
+        graphics.pose().pushMatrix();
         float hudScale = HUD_SCALES[hudScaleLevel];
-        graphics.pose().scale(hudScale, hudScale, 1.0f);
+        graphics.pose().scale(hudScale, hudScale);
         int x = hudX;
         int y = hudY;
         int height = 18 + (keystrokesEnabled ? 28 : 0) + (cpsEnabled ? 14 : 0) + (vitalsEnabled ? 14 : 0) + (coordinatesEnabled ? 14 : 0) + (directionEnabled ? 14 : 0) + (hungerEnabled ? 14 : 0) + (saturationEnabled ? 14 : 0) + (pingEnabled ? 14 : 0) + (effectsEnabled ? 14 : 0);
@@ -645,7 +645,7 @@ public final class FrozenVisuals implements ClientModInitializer {
         }
         }
 
-        graphics.pose().popPose();
+        graphics.pose().popMatrix();
     }
 
     private static void drawKey(GuiGraphics graphics, Minecraft client, String label, int x, int y, boolean down) {
