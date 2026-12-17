@@ -940,6 +940,11 @@ phone_replacement = '''    } else {
                 }
             },
             onBuilds = { model.open(Screen.BUILD) },
+            onMods = { model.open(Screen.CATALOG); model.catalogModel.setTab(CatalogTab.MODS) },
+            onPvpMods = { model.open(Screen.CATALOG); model.catalogModel.setTab(CatalogTab.MODS); model.catalogModel.setQuery("pvp") },
+            onResources = { model.open(Screen.CATALOG); model.catalogModel.setTab(CatalogTab.RESOURCE_PACKS) },
+            onShaders = { model.open(Screen.CATALOG); model.catalogModel.setTab(CatalogTab.SHADERS) },
+            onVisuals = { model.open(Screen.MORE) },
             onSettings = { model.open(Screen.SETTINGS) },
             onCharacter = { model.open(Screen.SKINS) },
         )
@@ -989,6 +994,11 @@ internal fun FrozenPhoneHome(
     active: Profile?,
     onPlay: () -> Unit,
     onBuilds: () -> Unit,
+    onMods: () -> Unit,
+    onPvpMods: () -> Unit,
+    onResources: () -> Unit,
+    onShaders: () -> Unit,
+    onVisuals: () -> Unit,
     onSettings: () -> Unit,
     onCharacter: () -> Unit,
 ) {
@@ -1049,7 +1059,17 @@ internal fun FrozenPhoneHome(
             Text("БЫСТРЫЙ ДОСТУП", color = PhoneIce, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 PhoneTile("⬡", "Сборки", "Версии и Fabric", Modifier.weight(1f), onBuilds)
-                PhoneTile("✦", "Визуалы", "HUD и эффекты", Modifier.weight(1f), onSettings)
+                PhoneTile("✦", "Моды", "Каталог модов", Modifier.weight(1f), onMods)
+            }
+            Spacer(Modifier.height(9.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                PhoneTile("⚔", "PvP-моды", "Поиск PvP-модов", Modifier.weight(1f), onPvpMods)
+                PhoneTile("▧", "Ресурспаки", "Каталог .zip", Modifier.weight(1f), onResources)
+            }
+            Spacer(Modifier.height(9.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                PhoneTile("❄", "Шейдеры", "Каталог шейдеров", Modifier.weight(1f), onShaders)
+                PhoneTile("✦", "Визуалы", "HUD и эффекты", Modifier.weight(1f), onVisuals)
             }
             Spacer(Modifier.height(9.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -1065,7 +1085,7 @@ internal fun FrozenPhoneHome(
             ) {
                 Text("FROZEN VISUALS", color = PhoneIce, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 Text("PvP HUD • CPS • FPS Booster • снежные следы", color = PhoneText, fontSize = 11.sp)
-                Text("Настройки визуального мода доступны в разделе «Ещё».", color = PhoneMuted, fontSize = 10.sp)
+                Text("Настройки визуального мода доступны в разделе «Ещё» → Frozen Visuals.", color = PhoneMuted, fontSize = 10.sp)
             }
         }
         item {
