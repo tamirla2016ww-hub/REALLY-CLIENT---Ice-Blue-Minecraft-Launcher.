@@ -20,6 +20,8 @@
   "screen.frozen_visuals.off": "OFF",
   "screen.frozen_visuals.hud": "Frozen HUD",
   "screen.frozen_visuals.crosshair": "Ice Crosshair",
+  "screen.frozen_visuals.ice_trail": "Cosmetic: Ice Trail",
+  "screen.frozen_visuals.spray": "Snow Spray (V)",
   "screen.frozen_visuals.keystrokes": "Keystrokes",
   "screen.frozen_visuals.cps": "CPS Counter",
   "screen.frozen_visuals.vitals": "Health / Armor",
