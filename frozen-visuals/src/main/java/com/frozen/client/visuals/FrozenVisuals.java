@@ -24,6 +24,8 @@ public final class FrozenVisuals implements ClientModInitializer {
     private static int ICE = 0xFF79DFFF;
     private static int PANEL = 0xB8102238;
     private static String activeTheme = "ice";
+    private static int hudScaleLevel = 1;
+    private static final float[] HUD_SCALES = {0.75f, 1.0f, 1.25f};
     private static final long CPS_WINDOW_MS = 1_000L;
     private static boolean hudEnabled = true;
     private static boolean crosshairEnabled = true;
@@ -295,6 +297,15 @@ public final class FrozenVisuals implements ClientModInitializer {
         return activeTheme;
     }
 
+    static int getHudScaleLevel() {
+        return hudScaleLevel;
+    }
+
+    static void setHudScaleLevel(int level) {
+        hudScaleLevel = Math.max(0, Math.min(2, level));
+        saveConfig();
+    }
+
     static void applyTheme(String theme) {
         switch (theme) {
             case "ice" -> {
@@ -404,6 +415,7 @@ public final class FrozenVisuals implements ClientModInitializer {
             sprayEnabled = Boolean.parseBoolean(properties.getProperty("spray", "true"));
             arrayListEnabled = Boolean.parseBoolean(properties.getProperty("arraylist", "true"));
             applyThemeWithoutSaving(properties.getProperty("theme", "ice"));
+            hudScaleLevel = Math.max(0, Math.min(2, Integer.parseInt(properties.getProperty("hud_scale", "1"))));
             boolean savedFpsBoost = Boolean.parseBoolean(properties.getProperty("fps_boost", "false"));
             fpsBoostEnabled = false;
             fpsBoostNeedsApply = savedFpsBoost;
@@ -449,6 +461,7 @@ public final class FrozenVisuals implements ClientModInitializer {
         properties.setProperty("spray", Boolean.toString(sprayEnabled));
         properties.setProperty("arraylist", Boolean.toString(arrayListEnabled));
         properties.setProperty("theme", activeTheme);
+        properties.setProperty("hud_scale", Integer.toString(hudScaleLevel));
         properties.setProperty("fps_boost", Boolean.toString(fpsBoostEnabled));
         try {
             Files.createDirectories(CONFIG_FILE.getParent());
@@ -486,6 +499,9 @@ public final class FrozenVisuals implements ClientModInitializer {
         Minecraft client = Minecraft.getInstance();
         if (!hudEnabled || client.player == null || client.options.hideGui) return;
 
+        graphics.pose().pushPose();
+        float hudScale = HUD_SCALES[hudScaleLevel];
+        graphics.pose().scale(hudScale, hudScale, 1.0f);
         int x = 8;
         int y = 8;
         int height = 18 + (keystrokesEnabled ? 28 : 0) + (cpsEnabled ? 14 : 0) + (vitalsEnabled ? 14 : 0) + (coordinatesEnabled ? 14 : 0) + (directionEnabled ? 14 : 0) + (hungerEnabled ? 14 : 0) + (saturationEnabled ? 14 : 0) + (pingEnabled ? 14 : 0) + (effectsEnabled ? 14 : 0);
@@ -581,6 +597,9 @@ public final class FrozenVisuals implements ClientModInitializer {
             listY += 15;
         }
         }
+    }
+
+        graphics.pose().popPose();
     }
 
     private static void drawKey(GuiGraphics graphics, Minecraft client, String label, int x, int y, boolean down) {
