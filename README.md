@@ -9,18 +9,18 @@ Frozen is an Android-focused Minecraft Java launcher project with an Ice Blue in
 - The More screen contains a Frozen Visuals preferences panel.
 - A separate Fabric client mod project targets Minecraft Java 1.21.11.
 - The first mod features being developed are an Ice Crosshair and a Keystrokes/FPS HUD.
-- The Android debug build keeps both Minecraft account routes: Microsoft licence sign-in and offline nickname sign-in.
+- Frozen does not require a Millida account; it opens directly to Minecraft account selection.
 
 ## Minecraft account options
 
-The Android engine already implements both game-account methods:
+Frozen offers these Minecraft game-account methods without a Millida launcher login:
 
 - **Microsoft** — sign in with a Microsoft account that owns Minecraft Java.
 - **Offline nickname** — enter a Minecraft nickname (3–16 Latin letters, digits, or underscores) and launch an offline session.
 
 Offline nickname mode does not verify ownership of Minecraft and does not grant access to servers that require an authenticated Microsoft account. Online-server access depends on each server's authentication settings. The Android build workflow assembles the debug variant, where both options are enabled.
 
-The branding build script checks that both account routes remain present and enabled. It does not replace the upstream authentication implementation.
+The Frozen build removes the mandatory Millida sign-in gate and routes the Play button to Minecraft account selection. Microsoft OAuth and offline nickname login remain separate Minecraft account methods.
 
 ## Important
 
