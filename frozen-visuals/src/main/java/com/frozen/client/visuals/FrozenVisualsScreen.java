@@ -54,29 +54,24 @@ public final class FrozenVisualsScreen extends Screen {
         clearWidgets();
 
         // A centered, floating control panel instead of a permanent left sidebar.
-        panelWidth = Math.min(440, Math.max(250, this.width - 24));
-        panelHeight = Math.min(310, Math.max(210, this.height - 24));
+        panelWidth = Math.min(520, Math.max(250, this.width - 16));
+        panelHeight = Math.min(350, Math.max(210, this.height - 16));
         panelLeft = (this.width - panelWidth) / 2;
         panelTop = (this.height - panelHeight) / 2;
 
-        int innerLeft = panelLeft + 12;
-        int innerWidth = panelWidth - 24;
-        int tabGap = 4;
-        int tabY = panelTop + 39;
-        int tabColumns = 4;
-        int tabWidth = (innerWidth - tabGap * (tabColumns - 1)) / tabColumns;
-        String[] compactTabLabels = {"VIS", "HUD", "UTIL", "MARK", "CFG", "BINDS", "FX"};
+        int sidebarWidth = Math.min(92, Math.max(76, panelWidth / 4));
+        int innerLeft = panelLeft + sidebarWidth + 10;
+        int innerWidth = panelWidth - sidebarWidth - 22;
+        int tabY = panelTop + 43;
+        String[] compactTabLabels = {"VISUALS", "HUD", "UTILS", "MARKERS", "CONFIG", "BINDS", "EMOTES"};
         for (int i = 0; i < TABS.length; i++) {
             final String tab = TABS[i][0];
-            int col = i % tabColumns;
-            int row = i / tabColumns;
-            int x = innerLeft + col * (tabWidth + tabGap);
-            int y = tabY + row * 24;
+            int y = tabY + i * 29;
             addRenderableWidget(Button.builder(Component.literal(compactTabLabels[i]),
                     button -> { selectedTab = tab; rebuildWidgets(); })
-                    .bounds(x, y, tabWidth, 21).build());
+                    .bounds(panelLeft + 8, y, sidebarWidth - 14, 24).build());
         }
-        int contentTop = tabY + 52;
+        int contentTop = panelTop + 48;
 
         if (selectedTab.equals("emotes")) {
             int y = contentTop + 4;
@@ -221,13 +216,21 @@ public final class FrozenVisualsScreen extends Screen {
         graphics.fill(panelLeft, panelTop, panelLeft + panelWidth, panelTop + panelHeight, 0xF00B192B);
         graphics.fill(panelLeft + 1, panelTop + 1, panelLeft + panelWidth - 1,
                 panelTop + 3, 0xFF79DFFF);
+        int sidebarWidth = Math.min(92, Math.max(76, panelWidth / 4));
+        graphics.fill(panelLeft + 1, panelTop + 35, panelLeft + sidebarWidth,
+                panelTop + panelHeight - 2, 0xD9061425);
+        graphics.fill(panelLeft + sidebarWidth, panelTop + 35,
+                panelLeft + sidebarWidth + 1, panelTop + panelHeight - 2, 0xFF245477);
         graphics.fill(panelLeft + 10, panelTop + 34, panelLeft + panelWidth - 10,
                 panelTop + 35, 0xFF245477);
-
-        graphics.drawCenteredString(font, Component.literal("❄ FROZEN VISUALS"),
-                this.width / 2, panelTop + 12, 0xFF8BE5FF);
-        graphics.drawCenteredString(font, Component.translatable("screen.frozen_visuals.hint"),
-                this.width / 2, panelTop + 24, 0xFFB8D9EA);
+        graphics.drawString(font, Component.literal("❄ FROZEN"),
+                panelLeft + 12, panelTop + 12, 0xFF8BE5FF);
+        graphics.drawString(font, Component.literal("VISUAL CLIENT"),
+                panelLeft + 12, panelTop + 23, 0xFFB8D9EA);
+        graphics.drawString(font, Component.literal("MODULES"),
+                panelLeft + 12, panelTop + 40, 0xFF65CFF5);
+        graphics.drawString(font, Component.literal(selectedTab.toUpperCase(java.util.Locale.ROOT)),
+                panelLeft + sidebarWidth + 12, panelTop + 40, 0xFF8BE5FF);
 
         if (selectedTab.equals("emotes")) {
             String kind = "spray".equals(FrozenVisuals.getSelectedEmoteType()) ? "Спрей" : "Танец";
