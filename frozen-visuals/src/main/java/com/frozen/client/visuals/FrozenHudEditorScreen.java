@@ -21,8 +21,12 @@ public final class FrozenHudEditorScreen extends Screen {
         if (listX == 0) listX = Math.max(8, width - 145);
     }
 
+    @Override public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        // Intentionally no-op: this editor uses a custom overlay and must not trigger vanilla blur.
+    }
+
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        renderBackground(g, mouseX, mouseY, partialTick);
+        // Draw our own dim overlay; avoid vanilla blur, which can be requested twice per frame on 1.21.11.
         g.fill(0, 0, width, height, 0x99030B18);
         g.drawCenteredString(font, "FROZEN HUD EDITOR", width / 2, 12, 0xFF8BE5FF);
         g.drawCenteredString(font, "ПРЕДПРОСМОТР · Перетащи блоки пальцем или мышью · Закрой для сохранения", width / 2, 26, 0xFFEAF9FF);
