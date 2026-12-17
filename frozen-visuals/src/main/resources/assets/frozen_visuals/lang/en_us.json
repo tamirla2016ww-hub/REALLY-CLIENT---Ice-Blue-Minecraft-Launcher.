@@ -36,5 +36,7 @@
   "screen.frozen_visuals.tab.hud": "HUD",
   "screen.frozen_visuals.tab.utilities": "Utilities",
   "screen.frozen_visuals.tab.markers": "Markers",
-  "screen.frozen_visuals.tab.configs": "Configs"
+  "screen.frozen_visuals.tab.configs": "Configs",
+  "key.frozen_visuals.toggle_arraylist": "Toggle active modules ArrayList (J)",
+  "key.frozen_visuals.toggle_fps_boost": "Toggle FPS Booster (H)"
 }
