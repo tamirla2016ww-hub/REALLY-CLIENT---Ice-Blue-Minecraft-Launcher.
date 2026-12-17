@@ -42,5 +42,8 @@
   "screen.frozen_visuals.tab.binds": "Бинды",
   "screen.frozen_visuals.preset.pvp": "Макрос: PvP HUD",
   "screen.frozen_visuals.preset.minimal": "Макрос: Минимальный HUD",
-  "screen.frozen_visuals.preset.performance": "Макрос: Производительность"
+  "screen.frozen_visuals.preset.performance": "Макрос: Производительность",
+  "screen.frozen_visuals.theme.ice": "ЛЁД",
+  "screen.frozen_visuals.theme.clean": "CLEAN",
+  "screen.frozen_visuals.theme.nature": "ПРИРОДА"
 }
