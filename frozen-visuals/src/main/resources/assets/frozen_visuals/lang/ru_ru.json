@@ -36,5 +36,7 @@
   "screen.frozen_visuals.tab.hud": "HUD",
   "screen.frozen_visuals.tab.utilities": "Утилиты",
   "screen.frozen_visuals.tab.markers": "Маркеры",
-  "screen.frozen_visuals.tab.configs": "Настройки"
+  "screen.frozen_visuals.tab.configs": "Настройки",
+  "key.frozen_visuals.toggle_arraylist": "Включить/выключить список модулей ArrayList (J)",
+  "key.frozen_visuals.toggle_fps_boost": "Включить/выключить FPS-бустер (H)"
 }
