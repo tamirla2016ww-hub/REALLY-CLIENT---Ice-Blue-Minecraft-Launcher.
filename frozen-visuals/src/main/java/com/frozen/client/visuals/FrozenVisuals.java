@@ -37,6 +37,7 @@ public final class FrozenVisuals implements ClientModInitializer {
     private static boolean effectsEnabled = true;
     private static boolean iceTrailEnabled = true;
     private static boolean sprayEnabled = true;
+    private static boolean arrayListEnabled = true;
     private static int cosmeticTick;
     private static double lastPlayerX;
     private static double lastPlayerY;
@@ -66,6 +67,8 @@ public final class FrozenVisuals implements ClientModInitializer {
     private static KeyMapping togglePing;
     private static KeyMapping toggleEffects;
     private static KeyMapping sprayAction;
+    private static KeyMapping toggleArrayList;
+    private static KeyMapping toggleFpsBoost;
     private static final Path CONFIG_FILE = FabricLoader.getInstance().getConfigDir().resolve("frozen_visuals.properties");
 
     @Override
@@ -79,6 +82,18 @@ public final class FrozenVisuals implements ClientModInitializer {
                 "key.frozen_visuals.open_menu",
                 InputConstants.Type.KEYSYM,
                 InputConstants.KEY_RSHIFT,
+                category
+        ));
+        toggleArrayList = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.frozen_visuals.toggle_arraylist",
+                InputConstants.Type.KEYSYM,
+                InputConstants.KEY_J,
+                category
+        ));
+        toggleFpsBoost = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.frozen_visuals.toggle_fps_boost",
+                InputConstants.Type.KEYSYM,
+                InputConstants.KEY_H,
                 category
         ));
         sprayAction = KeyBindingHelper.registerKeyBinding(new KeyMapping(
@@ -195,6 +210,8 @@ public final class FrozenVisuals implements ClientModInitializer {
                 if (client.screen == null) client.setScreen(new FrozenVisualsScreen());
             }
             boolean changed = false;
+            while (toggleArrayList.consumeClick()) { arrayListEnabled = !arrayListEnabled; changed = true; }
+            while (toggleFpsBoost.consumeClick()) setFpsBoostEnabled(!fpsBoostEnabled);
             while (toggleHud.consumeClick()) { hudEnabled = !hudEnabled; changed = true; }
             while (toggleCrosshair.consumeClick()) { crosshairEnabled = !crosshairEnabled; changed = true; }
             while (toggleStats.consumeClick()) { cpsEnabled = !cpsEnabled; changed = true; }
@@ -246,6 +263,7 @@ public final class FrozenVisuals implements ClientModInitializer {
             case "fps_boost" -> fpsBoostEnabled;
             case "ice_trail" -> iceTrailEnabled;
             case "spray" -> sprayEnabled;
+            case "arraylist" -> arrayListEnabled;
             default -> false;
         };
     }
@@ -266,6 +284,7 @@ public final class FrozenVisuals implements ClientModInitializer {
             case "fps_boost" -> { setFpsBoostEnabled(value); return; }
             case "ice_trail" -> iceTrailEnabled = value;
             case "spray" -> sprayEnabled = value;
+            case "arraylist" -> arrayListEnabled = value;
             default -> { return; }
         }
         saveConfig();
@@ -312,6 +331,7 @@ public final class FrozenVisuals implements ClientModInitializer {
             effectsEnabled = Boolean.parseBoolean(properties.getProperty("effects", "true"));
             iceTrailEnabled = Boolean.parseBoolean(properties.getProperty("ice_trail", "true"));
             sprayEnabled = Boolean.parseBoolean(properties.getProperty("spray", "true"));
+            arrayListEnabled = Boolean.parseBoolean(properties.getProperty("arraylist", "true"));
             boolean savedFpsBoost = Boolean.parseBoolean(properties.getProperty("fps_boost", "false"));
             fpsBoostEnabled = false;
             fpsBoostNeedsApply = savedFpsBoost;
@@ -335,6 +355,7 @@ public final class FrozenVisuals implements ClientModInitializer {
         properties.setProperty("effects", Boolean.toString(effectsEnabled));
         properties.setProperty("ice_trail", Boolean.toString(iceTrailEnabled));
         properties.setProperty("spray", Boolean.toString(sprayEnabled));
+        properties.setProperty("arraylist", Boolean.toString(arrayListEnabled));
         properties.setProperty("fps_boost", Boolean.toString(fpsBoostEnabled));
         try {
             Files.createDirectories(CONFIG_FILE.getParent());
@@ -439,6 +460,7 @@ public final class FrozenVisuals implements ClientModInitializer {
         }
 
         // Frozen's RV-inspired ArrayList: compact, right-aligned active modules.
+        if (arrayListEnabled) {
         java.util.List<String> modules = new java.util.ArrayList<>();
         if (hudEnabled) modules.add("HUD");
         if (crosshairEnabled) modules.add("CROSSHAIR");
@@ -464,6 +486,7 @@ public final class FrozenVisuals implements ClientModInitializer {
             graphics.fill(right - 2, listY, right, listY + 13, ICE);
             graphics.drawString(client.font, label, left + 5, listY + 3, 0xFFEAF9FF, false);
             listY += 15;
+        }
         }
     }
 
