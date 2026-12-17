@@ -15,6 +15,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.Identifier;
@@ -34,6 +35,13 @@ public final class FrozenVisuals implements ClientModInitializer {
     private static boolean saturationEnabled = true;
     private static boolean pingEnabled = true;
     private static boolean effectsEnabled = true;
+    private static boolean iceTrailEnabled = true;
+    private static boolean sprayEnabled = true;
+    private static int cosmeticTick;
+    private static double lastPlayerX;
+    private static double lastPlayerY;
+    private static double lastPlayerZ;
+    private static boolean hasLastPlayerPosition;
     private static boolean fpsBoostEnabled;
     private static boolean fpsBoostNeedsApply;
     private static CloudStatus previousClouds;
@@ -57,6 +65,7 @@ public final class FrozenVisuals implements ClientModInitializer {
     private static KeyMapping toggleSaturation;
     private static KeyMapping togglePing;
     private static KeyMapping toggleEffects;
+    private static KeyMapping sprayAction;
     private static final Path CONFIG_FILE = FabricLoader.getInstance().getConfigDir().resolve("frozen_visuals.properties");
 
     @Override
@@ -72,7 +81,7 @@ public final class FrozenVisuals implements ClientModInitializer {
                 InputConstants.KEY_G,
                 category
         ));
-        toggleHud = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+        sprayAction = KeyBindingHelper.registerKeyBinding(new KeyMapping(\n                "key.frozen_visuals.spray",\n                InputConstants.Type.KEYSYM,\n                InputConstants.KEY_V,\n                category\n        ));\n        toggleHud = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.frozen_visuals.toggle_hud",
                 InputConstants.Type.KEYSYM,
                 InputConstants.KEY_F8,
@@ -140,7 +149,7 @@ public final class FrozenVisuals implements ClientModInitializer {
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (fpsBoostNeedsApply && client.player != null) {
+            if (client.player == null || client.level == null) {\n                hasLastPlayerPosition = false;\n            } else {\n                cosmeticTick++;\n                if (sprayEnabled) {\n                    while (sprayAction.consumeClick()) spawnSpray(client);\n                } else {\n                    while (sprayAction.consumeClick()) { /* consume disabled action */ }\n                }\n                if (iceTrailEnabled && cosmeticTick % 4 == 0) {\n                    double dx = client.player.getX() - lastPlayerX;\n                    double dz = client.player.getZ() - lastPlayerZ;\n                    if (hasLastPlayerPosition && dx * dx + dz * dz > 0.0025) {\n                        client.level.addParticle(ParticleTypes.SNOWFLAKE, client.player.getX() - 0.2, client.player.getY() + 0.08, client.player.getZ(), 0.0, 0.015, 0.0);\n                        client.level.addParticle(ParticleTypes.SNOWFLAKE, client.player.getX() + 0.2, client.player.getY() + 0.08, client.player.getZ(), 0.0, 0.015, 0.0);\n                    }\n                    lastPlayerX = client.player.getX();\n                    lastPlayerY = client.player.getY();\n                    lastPlayerZ = client.player.getZ();\n                    hasLastPlayerPosition = true;\n                }\n            }\n            if (fpsBoostNeedsApply && client.player != null) {
                 fpsBoostNeedsApply = false;
                 setFpsBoostEnabled(true);
             }
@@ -196,7 +205,7 @@ public final class FrozenVisuals implements ClientModInitializer {
             case "saturation" -> saturationEnabled;
             case "ping" -> pingEnabled;
             case "effects" -> effectsEnabled;
-            case "fps_boost" -> fpsBoostEnabled;
+            case "fps_boost" -> fpsBoostEnabled;\n            case "ice_trail" -> iceTrailEnabled;\n            case "spray" -> sprayEnabled;
             default -> false;
         };
     }
@@ -214,7 +223,7 @@ public final class FrozenVisuals implements ClientModInitializer {
             case "saturation" -> saturationEnabled = value;
             case "ping" -> pingEnabled = value;
             case "effects" -> effectsEnabled = value;
-            case "fps_boost" -> { setFpsBoostEnabled(value); return; }
+            case "fps_boost" -> { setFpsBoostEnabled(value); return; }\n            case "ice_trail" -> iceTrailEnabled = value;\n            case "spray" -> sprayEnabled = value;
             default -> { return; }
         }
         saveConfig();
@@ -280,7 +289,7 @@ public final class FrozenVisuals implements ClientModInitializer {
         properties.setProperty("saturation", Boolean.toString(saturationEnabled));
         properties.setProperty("ping", Boolean.toString(pingEnabled));
         properties.setProperty("effects", Boolean.toString(effectsEnabled));
-        properties.setProperty("fps_boost", Boolean.toString(fpsBoostEnabled));
+        properties.setProperty("ice_trail", Boolean.toString(iceTrailEnabled));\n        properties.setProperty("spray", Boolean.toString(sprayEnabled));\n        properties.setProperty("fps_boost", Boolean.toString(fpsBoostEnabled));
         try {
             Files.createDirectories(CONFIG_FILE.getParent());
             try (var writer = Files.newBufferedWriter(CONFIG_FILE)) {
@@ -288,6 +297,22 @@ public final class FrozenVisuals implements ClientModInitializer {
             }
         } catch (IOException exception) {
             System.err.println("[Frozen Visuals] Could not save config: " + exception.getMessage());
+        }
+    }
+
+
+    private static void spawnSpray(Minecraft client) {
+        if (client.player == null || client.level == null) return;
+        double centerX = client.player.getX();
+        double centerY = client.player.getY() + 1.0;
+        double centerZ = client.player.getZ();
+        for (int i = 0; i < 18; i++) {
+            double angle = Math.PI * 2.0 * i / 18.0;
+            double speed = 0.035 + Math.random() * 0.045;
+            double vx = Math.cos(angle) * speed;
+            double vz = Math.sin(angle) * speed;
+            double vy = 0.015 + Math.random() * 0.045;
+            client.level.addParticle(ParticleTypes.SNOWFLAKE, centerX, centerY, centerZ, vx, vy, vz);
         }
     }
 
