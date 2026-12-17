@@ -55,24 +55,24 @@ public final class FrozenVisualsScreen extends Screen {
         clearWidgets();
 
         // A centered, floating control panel instead of a permanent left sidebar.
-        panelWidth = Math.min(520, Math.max(250, this.width - 16));
-        panelHeight = Math.min(350, Math.max(210, this.height - 16));
+        panelWidth = Math.min(620, Math.max(300, this.width - 20));
+        panelHeight = Math.min(420, Math.max(290, this.height - 20));
         panelLeft = (this.width - panelWidth) / 2;
         panelTop = (this.height - panelHeight) / 2;
 
-        int sidebarWidth = Math.min(92, Math.max(76, panelWidth / 4));
+        int sidebarWidth = Math.min(124, Math.max(96, panelWidth / 4));
         int innerLeft = panelLeft + sidebarWidth + 10;
         int innerWidth = panelWidth - sidebarWidth - 22;
         int tabY = panelTop + 43;
         String[] compactTabLabels = {"VISUALS", "HUD", "UTILS", "MARKERS", "CONFIG", "BINDS", "EMOTES"};
         for (int i = 0; i < TABS.length; i++) {
             final String tab = TABS[i][0];
-            int y = tabY + i * 29;
+            int y = tabY + i * 27;
             addRenderableWidget(Button.builder(Component.literal(compactTabLabels[i]),
                     button -> { selectedTab = tab; rebuildWidgets(); })
-                    .bounds(panelLeft + 8, y, sidebarWidth - 14, 24).build());
+                    .bounds(panelLeft + 9, y, sidebarWidth - 18, 23).build());
         }
-        int contentTop = panelTop + 48;
+        int contentTop = panelTop + 58;
 
         if (selectedTab.equals("emotes")) {
             int y = contentTop + 4;
@@ -217,21 +217,26 @@ public final class FrozenVisualsScreen extends Screen {
         graphics.fill(panelLeft, panelTop, panelLeft + panelWidth, panelTop + panelHeight, 0xF00B192B);
         graphics.fill(panelLeft + 1, panelTop + 1, panelLeft + panelWidth - 1,
                 panelTop + 3, 0xFF79DFFF);
-        int sidebarWidth = Math.min(92, Math.max(76, panelWidth / 4));
-        graphics.fill(panelLeft + 1, panelTop + 35, panelLeft + sidebarWidth,
-                panelTop + panelHeight - 2, 0xD9061425);
-        graphics.fill(panelLeft + sidebarWidth, panelTop + 35,
+        int sidebarWidth = Math.min(124, Math.max(96, panelWidth / 4));
+        graphics.fill(panelLeft + 1, panelTop + 39, panelLeft + sidebarWidth,
+                panelTop + panelHeight - 2, 0xE6061425);
+        graphics.fill(panelLeft + sidebarWidth, panelTop + 39,
                 panelLeft + sidebarWidth + 1, panelTop + panelHeight - 2, 0xFF245477);
-        graphics.fill(panelLeft + 10, panelTop + 34, panelLeft + panelWidth - 10,
-                panelTop + 35, 0xFF245477);
+        graphics.fill(panelLeft + 10, panelTop + 38, panelLeft + panelWidth - 10,
+                panelTop + 39, 0xFF245477);
         graphics.drawString(font, Component.literal("❄ FROZEN"),
-                panelLeft + 12, panelTop + 12, 0xFF8BE5FF);
+                panelLeft + 16, panelTop + 11, 0xFF8BE5FF);
         graphics.drawString(font, Component.literal("VISUAL CLIENT"),
-                panelLeft + 12, panelTop + 23, 0xFFB8D9EA);
+                panelLeft + 16, panelTop + 24, 0xFFB8D9EA);
         graphics.drawString(font, Component.literal("MODULES"),
-                panelLeft + 12, panelTop + 40, 0xFF65CFF5);
+                panelLeft + 12, panelTop + 45, 0xFF65CFF5);
+        int selectedIndex = 0;
+        for (int i = 0; i < TABS.length; i++) if (TABS[i][0].equals(selectedTab)) selectedIndex = i;
+        int selectedY = panelTop + 43 + selectedIndex * 27;
+        graphics.fill(panelLeft + 7, selectedY, panelLeft + sidebarWidth - 7, selectedY + 23, 0xAA14506B);
+        graphics.fill(panelLeft + 7, selectedY, panelLeft + 10, selectedY + 23, 0xFF79DFFF);
         graphics.drawString(font, Component.literal(selectedTab.toUpperCase(java.util.Locale.ROOT)),
-                panelLeft + sidebarWidth + 12, panelTop + 40, 0xFF8BE5FF);
+                panelLeft + sidebarWidth + 14, panelTop + 45, 0xFF8BE5FF);
 
         if (selectedTab.equals("emotes")) {
             String kind = "spray".equals(FrozenVisuals.getSelectedEmoteType()) ? "Спрей" : "Танец";
