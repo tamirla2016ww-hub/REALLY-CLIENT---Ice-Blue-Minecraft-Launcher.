@@ -1298,6 +1298,96 @@ crash_source = crash_source.replace(anchor, anchor + addition, 1)
 crash_guard.write_text(crash_source, encoding="utf-8")
 print("Patched CrashGuard to retain a local copy of the most recently uploaded crash report.")
  
+# Add a user-visible diagnostics sheet for the retained crash report.
+more_screen = project / "app/src/main/kotlin/net/millida/launcher/ui/MoreScreen.kt"
+more_source = more_screen.read_text(encoding="utf-8")
+if "private fun FrozenCrashDiagnosticsSheet" not in more_source:
+    more_source = more_source.replace(
+        "import androidx.compose.ui.text.font.FontWeight\n",
+        "import androidx.compose.ui.text.font.FontWeight\n"
+        + "import androidx.compose.ui.text.AnnotatedString\n"
+        + "import androidx.compose.ui.platform.LocalClipboardManager\n",
+        1,
+    )
+    more_source = more_source.replace(
+        "import net.millida.launcher.Area\n",
+        "import net.millida.launcher.Area\n"
+        + "import net.millida.launcher.CrashGuard\n",
+        1,
+    )
+    more_source = more_source.replace(
+        "    var newsOpen by remember { mutableStateOf(false) }\n"
+        + "    if (newsOpen) McNewsSheet(model, onDismiss = { newsOpen = false })\n",
+        "    var newsOpen by remember { mutableStateOf(false) }\n"
+        + "    var diagnosticsOpen by remember { mutableStateOf(false) }\n"
+        + "    if (newsOpen) McNewsSheet(model, onDismiss = { newsOpen = false })\n"
+        + "    if (diagnosticsOpen) FrozenCrashDiagnosticsSheet(onDismiss = { diagnosticsOpen = false })\n",
+        1,
+    )
+    news_row = '''        item(key = "more-news") {
+            MListRow(title = tr("Новости Minecraft"), icon = MIcons.book, onClick = { newsOpen = true }, modifier = stepIn())
+        }
+'''
+    if news_row not in more_source:
+        raise SystemExit("Could not locate Minecraft news row for diagnostics entry")
+    more_source = more_source.replace(
+        news_row,
+        news_row + '''        item(key = "more-diagnostics") {
+            MListRow(
+                title = tr("Диагностика Frozen"),
+                subtitle = tr("Последний отчёт о вылете"),
+                icon = MIcons.settings,
+                onClick = { diagnosticsOpen = true },
+                modifier = stepIn(),
+            )
+        }
+''',
+        1,
+    )
+    more_source += '''
+
+@Composable
+private fun FrozenCrashDiagnosticsSheet(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
+    var refresh by remember { mutableStateOf(0) }
+    val report = remember(refresh) {
+        CrashGuard.report(context) ?: CrashGuard.archivedReport(context)
+    }
+    MBottomSheet(onDismiss = onDismiss, title = tr("Диагностика Frozen")) {
+        Text(
+            tr("Здесь хранится последний локальный отчёт об ошибке Minecraft или лаунчера."),
+            style = MillidaType.small,
+            color = millida.fgMuted,
+        )
+        Spacer(Modifier.height(10.dp))
+        if (report.isNullOrBlank()) {
+            Text(
+                tr("Сохранённых отчётов пока нет."),
+                style = MillidaType.body,
+                color = millida.fgSubtle,
+            )
+        } else {
+            Text(
+                report.take(12000),
+                style = MillidaType.small,
+                color = millida.fg,
+            )
+            Spacer(Modifier.height(10.dp))
+            MTextButton(
+                tr("Скопировать отчёт"),
+                onClick = { clipboard.setText(AnnotatedString(report)) },
+            )
+        }
+        MTextButton(tr("Обновить"), onClick = { refresh++ })
+    }
+}
+'''
+    more_screen.write_text(more_source, encoding="utf-8")
+    print("Added Frozen diagnostics entry and crash-report viewer to More screen.")
+else:
+    print("Frozen diagnostics UI already exists; left unchanged.")
+
 # Fully disable Millida account-code OAuth in the Frozen build.
 # Microsoft device-code login and offline nickname accounts remain available.
 launch_model = project / "app/src/main/kotlin/net/millida/launcher/LauncherViewModel.kt"
