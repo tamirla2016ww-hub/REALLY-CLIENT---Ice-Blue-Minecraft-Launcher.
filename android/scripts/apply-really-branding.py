@@ -1158,3 +1158,103 @@ private fun PhoneTile(icon: String, title: String, detail: String, modifier: Mod
 }
 """, encoding="utf-8")
 print("Installed Frozen portrait dashboard and connected its Play button to the real selected-profile launch callback.")
+
+
+# Wire the Frozen mobile dashboard to the real multi-account screen.
+# AccountScreen already supports adding, switching, and removing stored game accounts;
+# expose it directly instead of leaving a decorative profile label.
+phone_home = project / "app/src/main/kotlin/net/millida/launcher/ui/home/FrozenPhoneHome.kt"
+phone_source = phone_home.read_text(encoding="utf-8")
+phone_source = phone_source.replace(
+    "    onCharacter: () -> Unit,\n)",
+    "    onCharacter: () -> Unit,\n    onAccounts: () -> Unit,\n)",
+    1,
+)
+header_anchor = '''                Spacer(Modifier.weight(1f))
+                Text("⚙", color = PhoneIce, fontSize = 24.sp,
+                    modifier = Modifier.clickable(onClick = onSettings).padding(8.dp))
+'''
+header_replacement = '''                Spacer(Modifier.weight(1f))
+                Text("♙", color = PhoneIce, fontSize = 24.sp,
+                    modifier = Modifier.clickable(onClick = onAccounts).padding(8.dp))
+                Text("⚙", color = PhoneIce, fontSize = 24.sp,
+                    modifier = Modifier.clickable(onClick = onSettings).padding(8.dp))
+'''
+if header_anchor not in phone_source:
+    raise SystemExit("Could not find Frozen phone header actions")
+phone_source = phone_source.replace(header_anchor, header_replacement, 1)
+phone_home.write_text(phone_source, encoding="utf-8")
+
+home_screen = project / "app/src/main/kotlin/net/millida/launcher/ui/HomeScreen.kt"
+home_source = home_screen.read_text(encoding="utf-8")
+anchor = '            onCharacter = { model.open(Screen.SKINS) },\n'
+if anchor not in home_source:
+    raise SystemExit("Could not find Frozen phone character action")
+home_source = home_source.replace(
+    anchor,
+    anchor + '            onAccounts = { model.open(Screen.ACCOUNT) },\n',
+    1,
+)
+home_screen.write_text(home_source, encoding="utf-8")
+print("Connected the Frozen home account icon to the real account manager (add, switch, remove).")
+
+
+# Remove promotional server banner images from the server directory.
+# Keep the functional server list, player counts, MOTD, filters, and Join buttons.
+servers_screen = project / "app/src/main/kotlin/net/millida/launcher/ui/ServersScreen.kt"
+servers_source = servers_screen.read_text(encoding="utf-8")
+banner_block = '''        val banner = server.bannerUrl?.trim().orEmpty()
+        var bannerFailed by remember(banner) { mutableStateOf(false) }
+        if (banner.isNotEmpty() && !bannerFailed) {
+            Spacer(Modifier.height(10.dp))
+            AsyncImage(
+                model = banner,
+                contentDescription = null,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(BANNER_RATIO)
+                    .clip(MillidaShape.control),
+                contentScale = ContentScale.Crop,
+                onError = { bannerFailed = true },
+            )
+        } else if (server.motd.isNotBlank()) {
+            Spacer(Modifier.height(10.dp))
+            MotdPlate(server.motd, maxLines = 2)
+        } else if (about.isNotEmpty()) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                about,
+                style = MillidaType.small,
+                color = colors.fgSubtle,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+'''
+banner_replacement = '''        if (server.motd.isNotBlank()) {
+            Spacer(Modifier.height(10.dp))
+            MotdPlate(server.motd, maxLines = 2)
+        } else if (about.isNotEmpty()) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                about,
+                style = MillidaType.small,
+                color = colors.fgSubtle,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+'''
+if banner_block not in servers_source:
+    raise SystemExit("Could not find server banner block")
+servers_source = servers_source.replace(banner_block, banner_replacement, 1)
+wide_banner = '''        if (roomy) {
+            Spacer(Modifier.width(14.dp))
+            ServerBannerSlot(server)
+        }
+'''
+if wide_banner not in servers_source:
+    raise SystemExit("Could not find wide server banner slot")
+servers_source = servers_source.replace(wide_banner, "", 1)
+servers_screen.write_text(servers_source, encoding="utf-8")
+print("Removed server advertising banner images while keeping server search and direct joining.")
