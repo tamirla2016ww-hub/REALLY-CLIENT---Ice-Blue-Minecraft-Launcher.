@@ -610,6 +610,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -696,7 +697,7 @@ internal fun FrozenWideLobby(
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     FrozenPanel(Modifier.weight(1f)) {
-                        Text("❄ Frozen " + (active?.name ?: "1.21.11"), color = FrozenText, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        Text("❄ Frozen 1.21.11", color = FrozenText, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                         Text("Fabric  •  Визуалы  •  FPS Booster  •  PvP", color = FrozenCyan, fontSize = 11.sp)
                     }
                     Button(onClick = actions.onPlay, modifier = Modifier.height(66.dp).widthIn(min = 150.dp),
