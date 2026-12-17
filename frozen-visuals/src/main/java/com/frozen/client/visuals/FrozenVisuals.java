@@ -644,7 +644,6 @@ public final class FrozenVisuals implements ClientModInitializer {
             listY += 15;
         }
         }
-    }
 
         graphics.pose().popPose();
     }
