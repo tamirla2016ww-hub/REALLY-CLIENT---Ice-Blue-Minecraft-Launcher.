@@ -82,6 +82,21 @@ public final class FrozenVisualsScreen extends Screen {
                     .bounds(innerLeft, y + rowGap * 2, innerWidth, 25).build());
         }
 
+        if (selectedTab.equals("configs")) {
+            int themeY = tabY + 64;
+            int themeGap = 6;
+            int themeWidth = (innerWidth - themeGap * 2) / 3;
+            addRenderableWidget(Button.builder(themeLabel("ice", "screen.frozen_visuals.theme.ice"),
+                    button -> { FrozenVisuals.applyTheme("ice"); rebuildWidgets(); })
+                    .bounds(innerLeft, themeY, themeWidth, 26).build());
+            addRenderableWidget(Button.builder(themeLabel("clean", "screen.frozen_visuals.theme.clean"),
+                    button -> { FrozenVisuals.applyTheme("clean"); rebuildWidgets(); })
+                    .bounds(innerLeft + themeWidth + themeGap, themeY, themeWidth, 26).build());
+            addRenderableWidget(Button.builder(themeLabel("nature", "screen.frozen_visuals.theme.nature"),
+                    button -> { FrozenVisuals.applyTheme("nature"); rebuildWidgets(); })
+                    .bounds(innerLeft + (themeWidth + themeGap) * 2, themeY, themeWidth, 26).build());
+        }
+
         List<String[]> visible = new ArrayList<>();
         for (String[] option : OPTIONS) {
             if (option[2].equals(selectedTab)) visible.add(option);
@@ -111,6 +126,11 @@ public final class FrozenVisualsScreen extends Screen {
 
         addRenderableWidget(Button.builder(Component.translatable("screen.frozen_visuals.done"), button -> onClose())
                 .bounds(panelLeft + panelWidth - 94, panelTop + panelHeight - 31, 82, 20).build());
+    }
+
+    private static Component themeLabel(String theme, String labelKey) {
+        String prefix = FrozenVisuals.getActiveTheme().equals(theme) ? "✓ " : "";
+        return Component.literal(prefix).append(Component.translatable(labelKey));
     }
 
     private static Component toggleText(String labelKey, boolean enabled) {
