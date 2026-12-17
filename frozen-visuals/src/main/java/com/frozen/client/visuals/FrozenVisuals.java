@@ -56,6 +56,9 @@ public final class FrozenVisuals implements ClientModInitializer {
     private static int previousSimulationDistance;
     private static boolean wasAttackDown;
     private static boolean wasUseDown;
+    private static String selectedEmoteType = "dance";
+    private static String selectedEmote = "Victory";
+    private static boolean emotePlaying;
     private static final Deque<Long> attackClicks = new ArrayDeque<>();
     private static final Deque<Long> useClicks = new ArrayDeque<>();
 
@@ -254,6 +257,25 @@ public final class FrozenVisuals implements ClientModInitializer {
                 ignored -> FrozenVisuals::renderCrosshair
         );
     }
+
+    static void selectEmote(String type, String name) {
+        if (!"dance".equals(type) && !"spray".equals(type)) return;
+        selectedEmoteType = type;
+        selectedEmote = name;
+        emotePlaying = "dance".equals(type);
+        Minecraft client = Minecraft.getInstance();
+        if ("spray".equals(type) && client.player != null && client.level != null) {
+            spawnSpray(client);
+        }
+    }
+
+    static void stopEmote() {
+        emotePlaying = false;
+    }
+
+    static String getSelectedEmoteType() { return selectedEmoteType; }
+    static String getSelectedEmote() { return selectedEmote; }
+    static boolean isEmotePlaying() { return emotePlaying; }
 
     static boolean getOption(String option) {
         return switch (option) {
