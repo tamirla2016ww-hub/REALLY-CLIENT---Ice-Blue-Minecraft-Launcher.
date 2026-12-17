@@ -36,6 +36,14 @@ theme.write_text(source, encoding="utf-8")
 
 gradle = project / "app/build.gradle.kts"
 source = gradle.read_text(encoding="utf-8")
+# The mod-transfer screen uses Storage Access Framework's DocumentFile API.
+# The upstream engine does not include this optional AndroidX library by default.
+needle = 'dependencies {\n'
+if needle not in source:
+    raise SystemExit("Could not locate app dependencies block")
+if 'androidx.documentfile:documentfile' not in source:
+    source = source.replace(needle, needle + '    implementation("androidx.documentfile:documentfile:1.0.1")\n', 1)
+
 old = 'applicationId = "net.millida.launcher"'
 if old not in source:
     raise SystemExit("Could not find the Android applicationId in app/build.gradle.kts")
