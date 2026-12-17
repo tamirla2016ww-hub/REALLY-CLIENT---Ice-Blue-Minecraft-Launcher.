@@ -546,13 +546,21 @@ public final class FrozenVisuals implements ClientModInitializer {
         double centerX = client.player.getX();
         double centerY = client.player.getY() + 1.0;
         double centerZ = client.player.getZ();
-        for (int i = 0; i < 18; i++) {
-            double angle = Math.PI * 2.0 * i / 18.0;
+        // Each free spray has its own particle style. These are client-side effects.
+        var particle = switch (selectedEmote) {
+            case "Crown" -> ParticleTypes.HAPPY_VILLAGER;
+            case "Skull" -> ParticleTypes.CRIT;
+            case "GG" -> ParticleTypes.HEART;
+            default -> ParticleTypes.SNOWFLAKE;
+        };
+        int count = "Crown".equals(selectedEmote) ? 14 : 18;
+        for (int i = 0; i < count; i++) {
+            double angle = Math.PI * 2.0 * i / count;
             double speed = 0.035 + Math.random() * 0.045;
             double vx = Math.cos(angle) * speed;
             double vz = Math.sin(angle) * speed;
             double vy = 0.015 + Math.random() * 0.045;
-            client.level.addParticle(ParticleTypes.SNOWFLAKE, centerX, centerY, centerZ, vx, vy, vz);
+            client.level.addParticle(particle, centerX, centerY, centerZ, vx, vy, vz);
         }
     }
 
