@@ -556,7 +556,11 @@ private fun copyFrozenMods(context: android.content.Context, sourceUri: Uri, tar
     var skipped = 0
     var failed = 0
     for (mod in mods) {
-        val name = mod.name ?: run { failed++; continue }
+        val name = mod.name
+        if (name == null) {
+            failed++
+            continue
+        }
         if (target.findFile(name) != null) {
             skipped++
             continue
