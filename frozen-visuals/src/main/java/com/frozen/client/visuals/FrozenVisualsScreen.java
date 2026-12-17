@@ -29,6 +29,7 @@ public final class FrozenVisualsScreen extends Screen {
             {"target_hud", "Target HUD", "hud"},
             {"cps", "screen.frozen_visuals.cps", "hud"},
             {"vitals", "screen.frozen_visuals.vitals", "hud"},
+            {"armor_hud", "Armor HUD", "hud"},
             {"hunger", "screen.frozen_visuals.hunger", "hud"},
             {"saturation", "screen.frozen_visuals.saturation", "hud"},
             {"ping", "screen.frozen_visuals.ping", "hud"},
