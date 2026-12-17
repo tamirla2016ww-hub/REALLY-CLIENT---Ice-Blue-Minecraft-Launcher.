@@ -38,5 +38,9 @@
   "screen.frozen_visuals.tab.markers": "Markers",
   "screen.frozen_visuals.tab.configs": "Configs",
   "key.frozen_visuals.toggle_arraylist": "Toggle active modules ArrayList (J)",
-  "key.frozen_visuals.toggle_fps_boost": "Toggle FPS Booster (H)"
+  "key.frozen_visuals.toggle_fps_boost": "Toggle FPS Booster (H)",
+  "screen.frozen_visuals.tab.binds": "Binds",
+  "screen.frozen_visuals.preset.pvp": "Macro: PvP HUD",
+  "screen.frozen_visuals.preset.minimal": "Macro: Minimal HUD",
+  "screen.frozen_visuals.preset.performance": "Macro: Performance"
 }
