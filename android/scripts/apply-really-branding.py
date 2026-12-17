@@ -124,6 +124,36 @@ account_source = account_source.replace(
 account_screen.write_text(account_source, encoding="utf-8")
 print("Removed the mandatory Millida sign-in gate; Frozen opens the Minecraft account step and keeps Microsoft/offline game login.")
 
+# Any legacy login-gate route must lead to the Minecraft account picker, never Millida OAuth.
+main_activity = project / "app/src/main/kotlin/net/millida/launcher/MainActivity.kt"
+main_source = main_activity.read_text(encoding="utf-8")
+old_login_screen = "LoginScreen(state, model, onLeave = { moveTaskToBack(true) })"
+if old_login_screen not in main_source:
+    raise SystemExit("Could not find the legacy login screen route in MainActivity")
+main_source = main_source.replace(old_login_screen, "GameAccountStep(state, model, onLeave = { moveTaskToBack(true) })", 1)
+main_activity.write_text(main_source, encoding="utf-8")
+
+# If Play is tapped without a saved game account, ask for a Minecraft account,
+# not for a Millida launcher account.
+launch_model = project / "app/src/main/kotlin/net/millida/launcher/LauncherViewModel.kt"
+launch_source = launch_model.read_text(encoding="utf-8")
+old_missing_account = '''        if (session == null) {
+            state.update { it.copy(loginGate = true) }
+            return
+        }
+'''
+new_missing_account = '''        if (session == null) {
+            state.update { it.copy(loginGate = false, gameStep = true) }
+            return
+        }
+'''
+if old_missing_account not in launch_source:
+    raise SystemExit("Could not find the missing-game-account launch guard")
+launch_source = launch_source.replace(old_missing_account, new_missing_account, 1)
+launch_model.write_text(launch_source, encoding="utf-8")
+print("Routed all legacy login gates to the Minecraft account picker; Play no longer opens Millida sign-in.")
+
+
 colors = project / "app/src/main/res/values/colors.xml"
 color_source = colors.read_text(encoding="utf-8")
 import re
