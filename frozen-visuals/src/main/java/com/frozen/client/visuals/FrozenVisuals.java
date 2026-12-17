@@ -21,8 +21,9 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.Identifier;
 
 public final class FrozenVisuals implements ClientModInitializer {
-    private static final int ICE = 0xFF79DFFF;
-    private static final int PANEL = 0xB8102238;
+    private static int ICE = 0xFF79DFFF;
+    private static int PANEL = 0xB8102238;
+    private static String activeTheme = "ice";
     private static final long CPS_WINDOW_MS = 1_000L;
     private static boolean hudEnabled = true;
     private static boolean crosshairEnabled = true;
@@ -290,6 +291,32 @@ public final class FrozenVisuals implements ClientModInitializer {
         saveConfig();
     }
 
+    static String getActiveTheme() {
+        return activeTheme;
+    }
+
+    static void applyTheme(String theme) {
+        switch (theme) {
+            case "ice" -> {
+                activeTheme = "ice";
+                ICE = 0xFF79DFFF;
+                PANEL = 0xB8102238;
+            }
+            case "clean" -> {
+                activeTheme = "clean";
+                ICE = 0xFFEAF2FF;
+                PANEL = 0xB81B2430;
+            }
+            case "nature" -> {
+                activeTheme = "nature";
+                ICE = 0xFF9BE28F;
+                PANEL = 0xB81B3328;
+            }
+            default -> { return; }
+        }
+        saveConfig();
+    }
+
     static void applyPreset(String preset) {
         switch (preset) {
             case "pvp" -> {
@@ -376,11 +403,32 @@ public final class FrozenVisuals implements ClientModInitializer {
             iceTrailEnabled = Boolean.parseBoolean(properties.getProperty("ice_trail", "true"));
             sprayEnabled = Boolean.parseBoolean(properties.getProperty("spray", "true"));
             arrayListEnabled = Boolean.parseBoolean(properties.getProperty("arraylist", "true"));
+            applyThemeWithoutSaving(properties.getProperty("theme", "ice"));
             boolean savedFpsBoost = Boolean.parseBoolean(properties.getProperty("fps_boost", "false"));
             fpsBoostEnabled = false;
             fpsBoostNeedsApply = savedFpsBoost;
         } catch (IOException exception) {
             System.err.println("[Frozen Visuals] Could not read config: " + exception.getMessage());
+        }
+    }
+
+    private static void applyThemeWithoutSaving(String theme) {
+        switch (theme) {
+            case "clean" -> {
+                activeTheme = "clean";
+                ICE = 0xFFEAF2FF;
+                PANEL = 0xB81B2430;
+            }
+            case "nature" -> {
+                activeTheme = "nature";
+                ICE = 0xFF9BE28F;
+                PANEL = 0xB81B3328;
+            }
+            default -> {
+                activeTheme = "ice";
+                ICE = 0xFF79DFFF;
+                PANEL = 0xB8102238;
+            }
         }
     }
 
@@ -400,6 +448,7 @@ public final class FrozenVisuals implements ClientModInitializer {
         properties.setProperty("ice_trail", Boolean.toString(iceTrailEnabled));
         properties.setProperty("spray", Boolean.toString(sprayEnabled));
         properties.setProperty("arraylist", Boolean.toString(arrayListEnabled));
+        properties.setProperty("theme", activeTheme);
         properties.setProperty("fps_boost", Boolean.toString(fpsBoostEnabled));
         try {
             Files.createDirectories(CONFIG_FILE.getParent());
