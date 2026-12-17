@@ -153,6 +153,33 @@ launch_source = launch_source.replace(old_missing_account, new_missing_account, 
 launch_model.write_text(launch_source, encoding="utf-8")
 print("Routed all legacy login gates to the Minecraft account picker; Play no longer opens Millida sign-in.")
 
+# Keep the gate contract tests aligned with Frozen's no-Millida startup.
+gate_test = project / "core/src/test/kotlin/net/millida/launcher/core/LoginGateTest.kt"
+if gate_test.is_file():
+    test_source = gate_test.read_text(encoding="utf-8")
+    test_source = test_source.replace(
+        'Case("новый игрок", null, false, "", false, LoginGate.Start.SIGN_IN, "без входа в Millida лобби не открывается")',
+        'Case("новый игрок", null, false, "", false, LoginGate.Start.GAME_STEP, "сразу выбирает игровой аккаунт без входа в Millida")',
+    )
+    test_source = test_source.replace(
+        'Case("все аккаунты удалены", null, false, FirstRunGameStep.DONE, false, LoginGate.Start.SIGN_IN, "играть не под кем, значит снова вход")',
+        'Case("все аккаунты удалены", null, false, FirstRunGameStep.DONE, false, LoginGate.Start.GAME_STEP, "можно добавить игровой аккаунт без входа в Millida")',
+    )
+    test_source = test_source.replace(
+        'Case("сессия Millida слетела", AccountKind.MILLIDA, false, FirstRunGameStep.DONE, false, LoginGate.Start.SESSION_LOST, "полузалогиненная оболочка без токена: друзья, кошелёк и хостинг молча мертвы")',
+        'Case("сессия Millida слетела", AccountKind.MILLIDA, false, FirstRunGameStep.DONE, false, LoginGate.Start.GAME_STEP, "Millida больше не блокирует выбор игрового аккаунта")',
+    )
+    test_source = test_source.replace(
+        'assertEquals("новичок обязан войти в Millida: гость — не обход аккаунта", false, LoginGate.guestAllowed(millidaEver = false))',
+        'assertEquals("гостевой офлайн-вход доступен без аккаунта Millida", true, LoginGate.guestAllowed(millidaEver = false))',
+    )
+    test_source = test_source.replace(
+        'assertEquals("без аккаунтов играть не под кем — нужен вход", true, LoginGate.afterRemoval(emptyList()))',
+        'assertEquals("после удаления аккаунта Millida-вход не требуется", false, LoginGate.afterRemoval(emptyList()))',
+    )
+    gate_test.write_text(test_source, encoding="utf-8")
+
+
 
 colors = project / "app/src/main/res/values/colors.xml"
 color_source = colors.read_text(encoding="utf-8")
