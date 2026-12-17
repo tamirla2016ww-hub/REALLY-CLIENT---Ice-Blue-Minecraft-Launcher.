@@ -587,3 +587,194 @@ private fun copyFrozenMods(context: android.content.Context, sourceUri: Uri, tar
 """
 more_screen.write_text(more_source, encoding="utf-8")
 print("Integrated the .jar mod transfer sheet into the launcher's More screen.")
+
+
+# Replace the upstream wide home lobby with the native Frozen desktop-style dashboard.
+home_screen = project / "app/src/main/kotlin/net/millida/launcher/ui/HomeScreen.kt"
+home_source = home_screen.read_text(encoding="utf-8")
+if "FrozenWideLobby(" not in home_source:
+    if "            WideLobby(\n" not in home_source:
+        raise SystemExit("Could not find the real wide lobby call in HomeScreen.kt")
+    home_source = home_source.replace("            WideLobby(\n", "            FrozenWideLobby(\n", 1)
+    home_screen.write_text(home_source, encoding="utf-8")
+
+frozen_home = project / "app/src/main/kotlin/net/millida/launcher/ui/home/FrozenWideLobby.kt"
+frozen_home.write_text(r"""package net.millida.launcher.ui.home
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import net.millida.launcher.UiState
+import net.millida.launcher.core.premium.PremiumPack
+import net.millida.launcher.core.profile.Profile
+import net.millida.launcher.ui.character.CharacterLook
+
+private val FrozenCyan = Color(0xFF65E7FF)
+private val FrozenNight = Color(0xFF03132D)
+private val FrozenText = Color(0xFFEAFBFF)
+private val FrozenMuted = Color(0xFF9DC9EC)
+
+@Composable
+internal fun FrozenWideLobby(
+    state: UiState,
+    lobby: LobbyState,
+    look: CharacterLook,
+    active: Profile?,
+    hostedCount: Int,
+    shopAlert: Boolean,
+    bonusReady: Boolean,
+    recommend: PremiumPack?,
+    banners: List<LobbyBanner>,
+    bannerStart: Int,
+    actions: WideLobbyActions,
+    accountMenu: @Composable (maxHeight: Dp, close: () -> Unit, modifier: Modifier) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var accountOpen by remember { mutableStateOf(false) }
+    BoxWithConstraints(modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF082F68), FrozenNight, Color(0xFF020918))))) {
+        Row(Modifier.fillMaxSize().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                Modifier.width(174.dp).fillMaxHeight().background(Color(0xD9041B3C), RoundedCornerShape(20.dp))
+                    .border(1.dp, Color(0xFF126CC0), RoundedCornerShape(20.dp)).padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                Text("❄", color = FrozenCyan, fontSize = 54.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
+                Text("FROZEN", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Black, modifier = Modifier.align(Alignment.CenterHorizontally))
+                Text("MINECRAFT CLIENT", color = FrozenCyan, fontSize = 9.sp, letterSpacing = 1.5.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
+                Spacer(Modifier.height(14.dp))
+                FrozenNav("⌂", "Главная", true) {}
+                FrozenNav("⬡", "Сборки") { actions.onPick() }
+                FrozenNav("✦", "Моды") { actions.onPick() }
+                FrozenNav("▧", "Ресурспаки") { actions.onPick() }
+                FrozenNav("❄", "Шейдеры") { actions.onPick() }
+                FrozenNav("⚙", "Настройки") { actions.onSettings() }
+                FrozenNav("♙", "Скин") { actions.onCharacter() }
+                Spacer(Modifier.weight(1f))
+                FrozenPanel(Modifier.fillMaxWidth()) {
+                    Text("АККАУНТ", color = FrozenCyan, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text("Профиль игрока", color = FrozenText, fontSize = 13.sp)
+                    Button(onClick = { accountOpen = !accountOpen }, modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0B5798))) {
+                        Text(if (accountOpen) "Закрыть" else "Аккаунт")
+                    }
+                }
+            }
+            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("FROZEN LAUNCHER", color = FrozenText, fontSize = 20.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                    Spacer(Modifier.weight(1f))
+                    Text("❄  1.21.11  •  FABRIC", color = FrozenCyan, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.width(12.dp))
+                    Button(onClick = actions.onSettings, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0B3D72))) { Text("⚙") }
+                }
+                FrozenPanel(Modifier.fillMaxWidth().weight(0.90f)) {
+                    Box(Modifier.fillMaxSize()) {
+                        Column(Modifier.align(Alignment.CenterStart).fillMaxWidth(0.76f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Text("❄ FROZEN", color = Color.White, fontSize = 38.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+                            Text("ИГРАЙ. НАСТРАИВАЙ. ПОБЕЖДАЙ.", color = FrozenCyan, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("Ледяной интерфейс для Minecraft Java", color = FrozenText, fontSize = 13.sp)
+                            Text("ВИЗУАЛЫ   •   FPS BOOSTER   •   УДОБНЫЙ ЛАУНЧЕР", color = FrozenMuted, fontSize = 10.sp)
+                        }
+                        Text("✧", color = FrozenCyan, fontSize = 82.sp, modifier = Modifier.align(Alignment.CenterEnd).padding(end = 18.dp))
+                    }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    FrozenPanel(Modifier.weight(1f)) {
+                        Text("❄ Frozen " + (active?.name ?: "1.21.11"), color = FrozenText, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        Text("Fabric  •  Визуалы  •  FPS Booster  •  PvP", color = FrozenCyan, fontSize = 11.sp)
+                    }
+                    Button(onClick = actions.onPlay, modifier = Modifier.height(66.dp).widthIn(min = 150.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF087FEA)),
+                        shape = RoundedCornerShape(16.dp)) {
+                        Text("▶  ИГРАТЬ", fontSize = 19.sp, fontWeight = FontWeight.Black)
+                    }
+                }
+                Text("ВОЗМОЖНОСТИ", color = FrozenCyan, fontWeight = FontWeight.Bold, fontSize = 13.sp, letterSpacing = 2.sp)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    FrozenFeature("ϟ", "FPS Booster", "Меньше лагов", Modifier.weight(1f)) { actions.onPick() }
+                    FrozenFeature("✧", "PvP Visuals", "Эффекты и HUD", Modifier.weight(1f)) { actions.onPick() }
+                    FrozenFeature("⚔", "Анимации", "Следы и эффекты", Modifier.weight(1f)) { actions.onPick() }
+                    FrozenFeature("⬡", "Сборки", "Управление версиями", Modifier.weight(1f)) { actions.onPick() }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    FrozenPanel(Modifier.weight(1f)) {
+                        Text("ПОПУЛЯРНЫЕ СБОРКИ", color = FrozenText, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf("Frozen PvP", "Frozen Visuals", "Frozen FPS").forEach { label ->
+                                Surface(modifier = Modifier.weight(1f).clickable { actions.onPick() },
+                                    color = Color(0xFF0B3970), shape = RoundedCornerShape(10.dp)) {
+                                    Column(Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Text("❄", color = FrozenCyan, fontSize = 22.sp)
+                                        Text(label, color = FrozenText, fontSize = 10.sp, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
+                                        Text("1.21.11", color = FrozenMuted, fontSize = 9.sp)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    FrozenPanel(Modifier.weight(1f)) {
+                        Text("БЫСТРЫЙ ДОСТУП", color = FrozenText, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        FrozenSmallAction("Друзья", actions.onFriends)
+                        FrozenSmallAction("Магазин", actions.onShop)
+                        FrozenSmallAction("Играть с друзьями", actions.onParty)
+                    }
+                }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("●  Готов к запуску", color = Color(0xFF61F0A4), fontSize = 11.sp)
+                    Spacer(Modifier.weight(1f))
+                    Text("FROZEN • ICE BLUE EDITION", color = FrozenCyan, fontSize = 10.sp)
+                }
+            }
+        }
+        if (accountOpen) accountMenu(maxHeight * 0.75f, { accountOpen = false }, Modifier.align(Alignment.TopEnd).padding(18.dp))
+    }
+}
+
+@Composable
+private fun FrozenNav(icon: String, label: String, selected: Boolean = false, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().background(if (selected) Color(0xFF087FEA) else Color.Transparent, RoundedCornerShape(11.dp))
+        .clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(icon, color = FrozenCyan, fontSize = 20.sp)
+        Spacer(Modifier.width(10.dp))
+        Text(label, color = FrozenText, fontSize = 12.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
+    }
+}
+
+@Composable
+private fun FrozenPanel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Column(modifier.background(Brush.verticalGradient(listOf(Color(0xE9103E78), Color(0xE8091D3D))), RoundedCornerShape(16.dp))
+        .border(1.dp, Color(0xFF167DCE), RoundedCornerShape(16.dp)).padding(13.dp),
+        verticalArrangement = Arrangement.spacedBy(7.dp), content = content)
+}
+
+@Composable
+private fun FrozenFeature(icon: String, title: String, detail: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Column(modifier.background(Color(0xD9082A58), RoundedCornerShape(14.dp)).border(1.dp, Color(0xFF167DCE), RoundedCornerShape(14.dp))
+        .clickable(onClick = onClick).padding(11.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Text(icon, color = FrozenCyan, fontSize = 25.sp)
+        Text(title, color = FrozenText, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+        Text(detail, color = FrozenMuted, fontSize = 9.sp)
+    }
+}
+
+@Composable
+private fun FrozenSmallAction(label: String, onClick: () -> Unit) {
+    Text(label, color = FrozenCyan, fontSize = 11.sp, modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 4.dp))
+}
+""", encoding="utf-8")
+print("Installed FrozenWideLobby source and redirected the real desktop lobby to it.")
