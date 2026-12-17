@@ -1416,8 +1416,8 @@ for phone_home in phone_candidates:
         break
     import re
     phone_source, count = re.subn(
-        r"(onCharacter\\s*:\\s*\\(\\)\\s*->\\s*Unit\\s*,?\\s*)(\\n\\s*\\)\\s*\\{)",
-        r"\\1    onAccounts: () -> Unit,\\2",
+        r"(onCharacter\s*:\s*\(\)\s*->\s*Unit\s*,?\s*)(\n\s*\)\s*\{)",
+        r"\1    onAccounts: () -> Unit,\2",
         phone_source,
         count=1,
     )
