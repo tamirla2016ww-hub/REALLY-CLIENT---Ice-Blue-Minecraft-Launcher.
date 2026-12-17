@@ -592,6 +592,7 @@ print("Integrated the .jar mod transfer sheet into the launcher's More screen.")
 # Replace the upstream wide home lobby with the native Frozen desktop-style dashboard.
 home_screen = project / "app/src/main/kotlin/net/millida/launcher/ui/HomeScreen.kt"
 home_source = home_screen.read_text(encoding="utf-8")
+home_source = home_source.replace("import net.millida.launcher.ui.home.WideLobby\\n", "import net.millida.launcher.ui.home.WideLobby\\nimport net.millida.launcher.ui.home.FrozenWideLobby\\n")
 if "FrozenWideLobby(" not in home_source:
     if "            WideLobby(\n" not in home_source:
         raise SystemExit("Could not find the real wide lobby call in HomeScreen.kt")
