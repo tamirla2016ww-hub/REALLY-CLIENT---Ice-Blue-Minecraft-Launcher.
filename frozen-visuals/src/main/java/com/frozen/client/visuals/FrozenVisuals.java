@@ -437,6 +437,34 @@ public final class FrozenVisuals implements ClientModInitializer {
             graphics.drawString(client.font, "EFFECTS " + client.player.getActiveEffects().size(),
                     x + 7, nextY, ICE, true);
         }
+
+        // Frozen's RV-inspired ArrayList: compact, right-aligned active modules.
+        java.util.List<String> modules = new java.util.ArrayList<>();
+        if (hudEnabled) modules.add("HUD");
+        if (crosshairEnabled) modules.add("CROSSHAIR");
+        if (cpsEnabled) modules.add("CPS");
+        if (vitalsEnabled) modules.add("ARMOR HUD");
+        if (keystrokesEnabled) modules.add("KEYSTROKES");
+        if (coordinatesEnabled) modules.add("COORDINATES");
+        if (directionEnabled) modules.add("DIRECTION");
+        if (hungerEnabled) modules.add("FOOD");
+        if (saturationEnabled) modules.add("SATURATION");
+        if (pingEnabled) modules.add("PING");
+        if (effectsEnabled) modules.add("POTIONS");
+        if (iceTrailEnabled) modules.add("ICE TRAIL");
+        if (sprayEnabled) modules.add("SNOW SPRAY");
+        if (fpsBoostEnabled) modules.add("FPS BOOST");
+        int right = client.getWindow().getGuiScaledWidth() - 8;
+        int listY = 8;
+        for (String module : modules) {
+            String label = module;
+            int textWidth = client.font.width(label);
+            int left = right - textWidth - 12;
+            graphics.fill(left, listY, right, listY + 13, 0xA90B192B);
+            graphics.fill(right - 2, listY, right, listY + 13, ICE);
+            graphics.drawString(client.font, label, left + 5, listY + 3, 0xFFEAF9FF, false);
+            listY += 15;
+        }
     }
 
     private static void drawKey(GuiGraphics graphics, Minecraft client, String label, int x, int y, boolean down) {
