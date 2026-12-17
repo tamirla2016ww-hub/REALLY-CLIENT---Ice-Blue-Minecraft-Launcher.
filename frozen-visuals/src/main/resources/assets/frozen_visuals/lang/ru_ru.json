@@ -20,6 +20,9 @@
   "screen.frozen_visuals.off": "ВЫКЛ",
   "screen.frozen_visuals.hud": "HUD Frozen",
   "screen.frozen_visuals.crosshair": "Ледяной прицел",
+  "screen.frozen_visuals.ice_trail": "Косметика: ледяной след",
+  "screen.frozen_visuals.spray": "Снежный спрей (V)
+
   "screen.frozen_visuals.keystrokes": "Клавиши WASD",
   "screen.frozen_visuals.cps": "Счётчик CPS",
   "screen.frozen_visuals.vitals": "Здоровье / броня",
