@@ -1259,6 +1259,45 @@ servers_screen.write_text(servers_source, encoding="utf-8")
 print("Removed server advertising banner images while keeping server search and direct joining.")
 
 
+# Preserve the latest crash report locally after a successful automatic upload.
+# The active last.txt can still be cleared to avoid duplicate uploads, while
+# last-sent.txt remains available for the Frozen diagnostics screen.
+crash_guard = project / "app/src/main/kotlin/net/millida/launcher/CrashGuard.kt"
+crash_source = crash_guard.read_text(encoding="utf-8")
+old_send = """            client.error(ErrorReport.fromCrash(record, release, masks))
+            clearIfSame(context, text)
+"""
+new_send = """            client.error(ErrorReport.fromCrash(record, release, masks))
+            archive(context, text)
+            clearIfSame(context, text)
+"""
+if old_send not in crash_source:
+    raise SystemExit("Could not locate CrashGuard successful-send block")
+crash_source = crash_source.replace(old_send, new_send, 1)
+anchor = """    fun clear(context: Context) {
+        file(context).delete()
+    }
+
+"""
+addition = """    /** Latest report retained for local diagnostics after automatic upload. */
+    fun archivedReport(context: Context): String? {
+        val archived = File(File(context.filesDir, FOLDER), "last-sent.txt")
+        return runCatching { archived.readText() }.getOrNull()?.takeIf { it.isNotBlank() }
+    }
+
+    private fun archive(context: Context, text: String) {
+        val archived = File(File(context.filesDir, FOLDER), "last-sent.txt")
+        archived.parentFile?.mkdirs()
+        archived.writeText(text)
+    }
+
+"""
+if anchor not in crash_source:
+    raise SystemExit("Could not locate CrashGuard clear() insertion point")
+crash_source = crash_source.replace(anchor, anchor + addition, 1)
+crash_guard.write_text(crash_source, encoding="utf-8")
+print("Patched CrashGuard to retain a local copy of the most recently uploaded crash report.")
+ 
 # Fully disable Millida account-code OAuth in the Frozen build.
 # Microsoft device-code login and offline nickname accounts remain available.
 launch_model = project / "app/src/main/kotlin/net/millida/launcher/LauncherViewModel.kt"
