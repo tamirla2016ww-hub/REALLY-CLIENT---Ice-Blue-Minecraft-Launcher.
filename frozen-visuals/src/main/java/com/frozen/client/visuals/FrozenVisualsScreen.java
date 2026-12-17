@@ -222,6 +222,16 @@ public final class FrozenVisualsScreen extends Screen {
         graphics.drawCenteredString(font, Component.translatable("screen.frozen_visuals.hint"),
                 this.width / 2, panelTop + 24, 0xFFB8D9EA);
 
+        if (selectedTab.equals("emotes")) {
+            String kind = "spray".equals(FrozenVisuals.getSelectedEmoteType()) ? "Спрей" : "Танец";
+            String state = FrozenVisuals.isEmotePlaying() ? "выбран (анимация ещё в разработке)" : "не активен";
+            graphics.drawCenteredString(font,
+                    Component.literal("Выбрано: " + kind + " — " + FrozenVisuals.getSelectedEmote()),
+                    this.width / 2, panelTop + panelHeight - 54, 0xFFB8EFFF);
+            graphics.drawCenteredString(font, Component.literal("Статус: " + state),
+                    this.width / 2, panelTop + panelHeight - 43, 0xFFB8D9EA);
+        }
+
         // The overridden renderBackground is intentionally empty, so vanilla widgets
         // can be rendered safely without requesting a second blur pass.
         super.render(graphics, mouseX, mouseY, partialTick);
