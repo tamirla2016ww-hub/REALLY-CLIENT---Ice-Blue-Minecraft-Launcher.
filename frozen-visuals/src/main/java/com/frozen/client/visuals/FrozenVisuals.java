@@ -61,6 +61,7 @@ public final class FrozenVisuals implements ClientModInitializer {
     private static int lastTrackedHurtTime;
     private static int hitCount;
     private static int comboCount;
+    private static int maxComboCount;
     private static long lastHitAt;
     private static int lastTotemCount = -1;
     private static boolean fpsBoostEnabled;
@@ -209,6 +210,10 @@ public final class FrozenVisuals implements ClientModInitializer {
                             long now = System.currentTimeMillis();
                             comboCount = now - lastHitAt <= 1800L ? comboCount + 1 : 1;
                             hitCount++;
+                            if (comboCount > maxComboCount) {
+                                maxComboCount = comboCount;
+                                saveConfig();
+                            }
                             lastHitAt = now;
                         }
                         lastTrackedHurtTime = hurtTime;
@@ -516,6 +521,7 @@ public final class FrozenVisuals implements ClientModInitializer {
             cooldownVisualizerEnabled = Boolean.parseBoolean(properties.getProperty("cooldown_visualizer", "true"));
             hitColorEnabled = Boolean.parseBoolean(properties.getProperty("hit_color", "true"));
             hitCounterEnabled = Boolean.parseBoolean(properties.getProperty("hit_counter", "true"));
+            maxComboCount = Math.max(0, Integer.parseInt(properties.getProperty("max_combo", "0")));
             arrayListEnabled = Boolean.parseBoolean(properties.getProperty("arraylist", "true"));
             applyThemeWithoutSaving(properties.getProperty("theme", "ice"));
             hudScaleLevel = Math.max(0, Math.min(2, Integer.parseInt(properties.getProperty("hud_scale", "1"))));
@@ -574,6 +580,7 @@ public final class FrozenVisuals implements ClientModInitializer {
         properties.setProperty("cooldown_visualizer", Boolean.toString(cooldownVisualizerEnabled));
         properties.setProperty("hit_color", Boolean.toString(hitColorEnabled));
         properties.setProperty("hit_counter", Boolean.toString(hitCounterEnabled));
+        properties.setProperty("max_combo", Integer.toString(maxComboCount));
         properties.setProperty("arraylist", Boolean.toString(arrayListEnabled));
         properties.setProperty("theme", activeTheme);
         properties.setProperty("hud_scale", Integer.toString(hudScaleLevel));
@@ -846,7 +853,7 @@ public final class FrozenVisuals implements ClientModInitializer {
         if (hitCounterEnabled) {
             long elapsed = System.currentTimeMillis() - lastHitAt;
             if (elapsed > 1800L) comboCount = 0;
-            String hits = "HITS " + hitCount + "   COMBO x" + comboCount;
+            String hits = "HITS " + hitCount + "   COMBO x" + comboCount + "   BEST x" + maxComboCount;
             int hitsWidth = client.font.width(hits);
             graphics.drawString(client.font, hits, x + (166 - hitsWidth) / 2, y + 46, 0xFF8BE5FF, true);
         }
