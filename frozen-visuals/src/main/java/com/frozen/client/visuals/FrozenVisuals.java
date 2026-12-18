@@ -16,6 +16,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.item.Items;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.Identifier;
@@ -52,6 +53,8 @@ public final class FrozenVisuals implements ClientModInitializer {
     private static boolean hasLastPlayerPosition;
     private static boolean wasPlayerOnGround = true;
     private static boolean jumpCircleEnabled = true;
+    private static boolean totemEffectEnabled = true;
+    private static int lastTotemCount = -1;
     private static boolean fpsBoostEnabled;
     private static boolean fpsBoostNeedsApply;
     private static CloudStatus previousClouds;
@@ -186,6 +189,9 @@ public final class FrozenVisuals implements ClientModInitializer {
                 hasLastPlayerPosition = false;
             } else {
                 cosmeticTick++;
+                int currentTotems = client.player.getInventory().countItem(Items.TOTEM_OF_UNDYING);
+                if (lastTotemCount >= 0 && totemEffectEnabled && currentTotems < lastTotemCount) spawnTotemEffect(client);
+                lastTotemCount = currentTotems;
                 boolean onGroundNow = client.player.onGround();
                 if (jumpCircleEnabled && wasPlayerOnGround && !onGroundNow) spawnJumpCircle(client);
                 wasPlayerOnGround = onGroundNow;
@@ -305,6 +311,7 @@ public final class FrozenVisuals implements ClientModInitializer {
             case "sword_trail" -> swordTrailEnabled;
             case "spray" -> sprayEnabled;
             case "jump_circle" -> jumpCircleEnabled;
+            case "totem_effect" -> totemEffectEnabled;
             case "arraylist" -> arrayListEnabled;
             default -> false;
         };
@@ -330,6 +337,7 @@ public final class FrozenVisuals implements ClientModInitializer {
             case "sword_trail" -> swordTrailEnabled = value;
             case "spray" -> sprayEnabled = value;
             case "jump_circle" -> jumpCircleEnabled = value;
+            case "totem_effect" -> totemEffectEnabled = value;
             case "arraylist" -> arrayListEnabled = value;
             default -> { return; }
         }
@@ -470,6 +478,7 @@ public final class FrozenVisuals implements ClientModInitializer {
             swordTrailEnabled = Boolean.parseBoolean(properties.getProperty("sword_trail", "true"));
             sprayEnabled = Boolean.parseBoolean(properties.getProperty("spray", "true"));
             jumpCircleEnabled = Boolean.parseBoolean(properties.getProperty("jump_circle", "true"));
+            totemEffectEnabled = Boolean.parseBoolean(properties.getProperty("totem_effect", "true"));
             arrayListEnabled = Boolean.parseBoolean(properties.getProperty("arraylist", "true"));
             applyThemeWithoutSaving(properties.getProperty("theme", "ice"));
             hudScaleLevel = Math.max(0, Math.min(2, Integer.parseInt(properties.getProperty("hud_scale", "1"))));
@@ -524,6 +533,7 @@ public final class FrozenVisuals implements ClientModInitializer {
         properties.setProperty("sword_trail", Boolean.toString(swordTrailEnabled));
         properties.setProperty("spray", Boolean.toString(sprayEnabled));
         properties.setProperty("jump_circle", Boolean.toString(jumpCircleEnabled));
+        properties.setProperty("totem_effect", Boolean.toString(totemEffectEnabled));
         properties.setProperty("arraylist", Boolean.toString(arrayListEnabled));
         properties.setProperty("theme", activeTheme);
         properties.setProperty("hud_scale", Integer.toString(hudScaleLevel));
@@ -542,6 +552,30 @@ public final class FrozenVisuals implements ClientModInitializer {
         }
     }
 
+
+    private static void spawnTotemEffect(Minecraft client) {
+        if (client.player == null || client.level == null) return;
+        double cx = client.player.getX();
+        double cy = client.player.getY() + 1.0;
+        double cz = client.player.getZ();
+        // Compact client-side golden/ice burst when a totem is consumed.
+        for (int i = 0; i < 36; i++) {
+            double angle = Math.PI * 2.0 * i / 36.0;
+            double speed = 0.045 + (i % 3) * 0.012;
+            double vx = Math.cos(angle) * speed;
+            double vz = Math.sin(angle) * speed;
+            client.level.addParticle(ParticleTypes.TOTEM_OF_UNDYING, cx, cy, cz, vx, 0.035 + (i % 4) * 0.012, vz);
+            if (i % 3 == 0) client.level.addParticle(ParticleTypes.END_ROD,
+                    cx + Math.cos(angle) * 0.35, cy + 0.25, cz + Math.sin(angle) * 0.35,
+                    vx * 0.35, 0.025, vz * 0.35);
+        }
+        for (int i = 0; i < 12; i++) {
+            double angle = Math.PI * 2.0 * i / 12.0;
+            client.level.addParticle(ParticleTypes.HAPPY_VILLAGER,
+                    cx + Math.cos(angle) * 0.55, cy + 0.15, cz + Math.sin(angle) * 0.55,
+                    0.0, 0.035, 0.0);
+        }
+    }
 
     private static void spawnJumpCircle(Minecraft client) {
         if (client.player == null || client.level == null) return;
