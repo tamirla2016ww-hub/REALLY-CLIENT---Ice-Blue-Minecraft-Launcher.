@@ -105,7 +105,7 @@ public final class FrozenVisuals implements ClientModInitializer {
         openMenu = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.frozen_visuals.open_menu",
                 InputConstants.Type.KEYSYM,
-                InputConstants.KEY_RSHIFT,
+                InputConstants.KEY_R,
                 category
         ));
         toggleArrayList = KeyBindingHelper.registerKeyBinding(new KeyMapping(
