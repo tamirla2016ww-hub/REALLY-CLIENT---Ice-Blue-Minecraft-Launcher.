@@ -453,6 +453,7 @@ import android.content.Context
 import java.io.File
 import java.io.IOException
 import java.util.Properties
+import java.util.jar.JarFile
 
 /** Installs Frozen Visuals and exports launcher preferences to the Fabric profile. */
 object FrozenVisualsInstaller {
@@ -477,8 +478,13 @@ object FrozenVisualsInstaller {
         }
 
         if (!mods.isDirectory && !mods.mkdirs()) throw IOException("Cannot create mods folder")
-        installAsset(context, MOD, File(mods, MOD))
-        installAsset(context, API, File(mods, API))
+        val frozenMod = File(mods, MOD)
+        val fabricApi = File(mods, API)
+        installAsset(context, MOD, frozenMod)
+        installAsset(context, API, fabricApi)
+        validateJar(frozenMod, "frozen_visuals")
+        validateJar(fabricApi, "fabric-api")
+        android.util.Log.i("FrozenVisuals", "Installed Frozen Visuals and Fabric API into ${mods.absolutePath}")
         listOf(MOD, API).forEach { name ->
             val disabled = File(mods, "$name.disabled")
             val active = File(mods, name)
@@ -487,6 +493,24 @@ object FrozenVisualsInstaller {
             }
         }
         writeModConfig(profileDir, prefs)
+    }
+
+    private fun validateJar(file: File, expectedId: String) {
+        if (!file.isFile || file.length() <= 0L) throw IOException("Missing or empty mod: ${file.name}")
+        try {
+            JarFile(file).use { jar ->
+                val descriptor = jar.getJarEntry("fabric.mod.json")
+                    ?: throw IOException("No fabric.mod.json in ${file.name}")
+                val json = jar.getInputStream(descriptor).bufferedReader().use { it.readText() }
+                if (!json.contains("\\"id\\": \\"${expectedId}\\"")) {
+                    throw IOException("Unexpected mod id in ${file.name}")
+                }
+            }
+        } catch (error: IOException) {
+            throw error
+        } catch (error: Exception) {
+            throw IOException("Cannot verify ${file.name}: ${error.message}", error)
+        }
     }
 
     private fun installAsset(context: Context, asset: String, target: File) {
@@ -535,14 +559,18 @@ if launch_marker not in launch_source:
 launch_source = launch_source.replace(
     launch_marker,
     launch_marker + '''
-        if (profile.loader == LoaderKind.FABRIC) {
-            withContext(Dispatchers.IO) {
-                runCatching {
-                    FrozenVisualsInstaller.sync(getApplication(), container.profiles.directory(profile))
-                }.onFailure {
-                    GameSession.note(sessionLog, "Frozen Visuals не установлен: ${it.message}")
-                    throw IllegalStateException("Не удалось подключить Frozen Visuals: ${it.message ?: "ошибка"}")
-                }
+        if (profile.gameVersion != "1.21.11") {
+            throw IllegalStateException("Frozen Visuals сейчас рассчитан на Minecraft 1.21.11. Выбрана версия ${profile.gameVersion}.")
+        }
+        if (profile.loader != LoaderKind.FABRIC) {
+            throw IllegalStateException("Для Frozen Visuals выбери сборку Fabric 1.21.11, а не Vanilla/Forge.")
+        }
+        withContext(Dispatchers.IO) {
+            runCatching {
+                FrozenVisualsInstaller.sync(getApplication(), container.profiles.directory(profile))
+            }.onFailure {
+                GameSession.note(sessionLog, "Frozen Visuals не установлен: ${it.message}")
+                throw IllegalStateException("Не удалось подключить Frozen Visuals: ${it.message ?: "ошибка"}")
             }
         }
 ''',
