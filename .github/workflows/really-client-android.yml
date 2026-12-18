@@ -53,8 +53,25 @@ jobs:
           mkdir -p millida-source/app/src/main/assets
           MOD_JAR="$(find frozen-visuals/build/libs -maxdepth 1 -type f -name 'frozen-visuals-*.jar' ! -name '*-sources.jar' | head -n 1)"
           test -n "$MOD_JAR"
+          echo "Checking Frozen Visuals Fabric metadata and entrypoint..."
+          jar tf "$MOD_JAR" | grep -Fxq "fabric.mod.json"
+          jar tf "$MOD_JAR" | grep -Fxq "com/frozen/client/visuals/FrozenVisuals.class"
+          python3 - "$MOD_JAR" <<'PY'
+          import json, sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as jar:
+              meta = json.loads(jar.read("fabric.mod.json"))
+          assert meta.get("id") == "frozen_visuals", meta
+          assert meta.get("environment") == "client", meta
+          assert "com.frozen.client.visuals.FrozenVisuals" in meta.get("entrypoints", {}).get("client", []), meta
+          assert meta.get("depends", {}).get("minecraft") == "1.21.11", meta
+          print("Frozen Visuals metadata OK:", meta["id"], meta["version"])
+          PY
           cp "$MOD_JAR" millida-source/app/src/main/assets/frozen-visuals.jar
           curl -fL "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.1+1.21.11/fabric-api-0.141.1+1.21.11.jar" -o millida-source/app/src/main/assets/fabric-api.jar
+          jar tf millida-source/app/src/main/assets/fabric-api.jar | grep -Fxq "fabric.mod.json"
+          test -s millida-source/app/src/main/assets/frozen-visuals.jar
+          test -s millida-source/app/src/main/assets/fabric-api.jar
+          echo "Both runtime mod assets are present and verified."
       - name: Set up JDK 17 for Android
         uses: actions/setup-java@v4
         with:
