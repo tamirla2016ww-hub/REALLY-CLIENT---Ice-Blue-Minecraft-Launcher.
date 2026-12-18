@@ -502,7 +502,7 @@ object FrozenVisualsInstaller {
                 val descriptor = jar.getJarEntry("fabric.mod.json")
                     ?: throw IOException("No fabric.mod.json in ${file.name}")
                 val json = jar.getInputStream(descriptor).bufferedReader().use { it.readText() }
-                if (!json.contains("\\\"id\\\": \\"$expectedId\\\"")) {
+                if (!json.contains("\"id\": \"$expectedId\"")) {
                     throw IOException("Unexpected mod id in ${file.name}")
                 }
             }
