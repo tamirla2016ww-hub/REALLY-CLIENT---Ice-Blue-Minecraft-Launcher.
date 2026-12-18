@@ -51,6 +51,26 @@ patch(home,
 # Shop callbacks in the wide lobby become inert; shop entry points are removed below.
 patch(home, 'onShop = { model.open(Screen.SHOP) },', 'onShop = {},', "disable lobby shop action", required=False)
 patch(home, 'onChest = { model.open(Screen.SHOP) },', 'onChest = {},', "disable lobby chest shop action", required=False)
+patch(home, 'shopAlert = shop.badge > 0,', 'shopAlert = false,', "hide shop alert in lobby", required=False)
+patch(home, 'banners = banners,', 'banners = emptyList(),', "remove rotating lobby promo banners", required=False)
+
+# The generated Frozen wide dashboard had a decorative quick-access card containing
+# the Store shortcut. Remove that entire card instead of leaving an empty panel.
+wide_home = root / "app/src/main/kotlin/net/millida/launcher/ui/home/FrozenWideLobby.kt"
+if wide_home.is_file():
+    wide_text = wide_home.read_text(encoding="utf-8")
+    promo_card = '''                    FrozenPanel(Modifier.weight(1f)) {
+                        Text("БЫСТРЫЙ ДОСТУП", color = FrozenText, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        FrozenSmallAction("Друзья", actions.onFriends)
+                        FrozenSmallAction("Магазин", actions.onShop)
+                        FrozenSmallAction("Играть с друзьями", actions.onParty)
+                    }
+'''
+    if promo_card in wide_text:
+        wide_home.write_text(wide_text.replace(promo_card, "", 1), encoding="utf-8")
+        print("Removed Store and social quick-access card from Frozen wide dashboard.")
+    else:
+        print("No generated quick-access store card found; lobby tile removal still applies.")
 
 tiles = "app/src/main/kotlin/net/millida/launcher/ui/home/HubTiles.kt"
 patch(tiles,
