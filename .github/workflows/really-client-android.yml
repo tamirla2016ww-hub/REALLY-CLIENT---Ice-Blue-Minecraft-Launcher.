@@ -79,6 +79,8 @@ jobs:
           java-version: "17"
       - name: Apply Frozen branding
         run: python3 android/scripts/apply-really-branding.py
+      - name: Remove upstream visible branding
+        run: python3 android/scripts/remove-upstream-visible-branding.py
       - name: Build Android APK
         timeout-minutes: 35
         working-directory: millida-source
