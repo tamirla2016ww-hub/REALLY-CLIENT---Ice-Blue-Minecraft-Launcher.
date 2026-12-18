@@ -549,6 +549,25 @@ object FrozenVisualsInstaller {
 }
 """, encoding="utf-8")
 
+# Remove the upstream Millida cosmetics/visual-mod prompt and update gate.
+# It is not a dependency of Minecraft or Frozen Visuals.
+launcher_vm = project / "app/src/main/kotlin/net/millida/launcher/LauncherViewModel.kt"
+launcher_vm_source = launcher_vm.read_text(encoding="utf-8")
+old_action = """                        val action = try {
+                            cachedMillidaModAction(profile, declined)
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (error: Exception) {
+                            Log.w("millida", "проверка мода Millida перед запуском: ${error.message}")
+                            null
+                        }
+"""
+if old_action not in launcher_vm_source:
+    raise SystemExit("Could not locate Millida visual-mod launch gate")
+launcher_vm_source = launcher_vm_source.replace(old_action, "                        val action = LaunchModAction.NONE\n", 1)
+launcher_vm.write_text(launcher_vm_source, encoding="utf-8")
+print("Removed Millida visual-mod launch prompt/update gate.")
+
 launch_model = project / "app/src/main/kotlin/net/millida/launcher/GameLaunchModel.kt"
 launch_source = launch_model.read_text(encoding="utf-8")
 launch_marker = '''        val profile = container.profiles.load().firstOrNull { it.id == request.profileId }
@@ -559,18 +578,16 @@ if launch_marker not in launch_source:
 launch_source = launch_source.replace(
     launch_marker,
     launch_marker + '''
-        if (profile.gameVersion != "1.21.11") {
-            throw IllegalStateException("Frozen Visuals сейчас рассчитан на Minecraft 1.21.11. Выбрана версия ${profile.gameVersion}.")
-        }
-        if (profile.loader != LoaderKind.FABRIC) {
-            throw IllegalStateException("Для Frozen Visuals выбери сборку Fabric 1.21.11, а не Vanilla/Forge.")
-        }
-        withContext(Dispatchers.IO) {
-            runCatching {
-                FrozenVisualsInstaller.sync(getApplication(), container.profiles.directory(profile))
-            }.onFailure {
-                GameSession.note(sessionLog, "Frozen Visuals не установлен: ${it.message}")
-                throw IllegalStateException("Не удалось подключить Frozen Visuals: ${it.message ?: "ошибка"}")
+        // Frozen Visuals is optional. Vanilla/Forge and other versions must still launch.
+        // Install it quietly only on the compatible Fabric profile; installation failure
+        // must never prevent Minecraft itself from starting.
+        if (profile.gameVersion == "1.21.11" && profile.loader == LoaderKind.FABRIC) {
+            withContext(Dispatchers.IO) {
+                runCatching {
+                    FrozenVisualsInstaller.sync(getApplication(), container.profiles.directory(profile))
+                }.onFailure {
+                    GameSession.note(sessionLog, "Frozen Visuals пропущен: ${it.message}")
+                }
             }
         }
 ''',
