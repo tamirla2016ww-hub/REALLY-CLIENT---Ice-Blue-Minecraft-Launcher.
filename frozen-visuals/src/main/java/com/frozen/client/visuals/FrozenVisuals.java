@@ -56,6 +56,12 @@ public final class FrozenVisuals implements ClientModInitializer {
     private static boolean totemEffectEnabled = true;
     private static boolean cooldownVisualizerEnabled = true;
     private static boolean hitColorEnabled = true;
+    private static boolean hitCounterEnabled = true;
+    private static int lastTrackedTargetId = -1;
+    private static int lastTrackedHurtTime;
+    private static int hitCount;
+    private static int comboCount;
+    private static long lastHitAt;
     private static int lastTotemCount = -1;
     private static boolean fpsBoostEnabled;
     private static boolean fpsBoostNeedsApply;
@@ -191,6 +197,26 @@ public final class FrozenVisuals implements ClientModInitializer {
                 hasLastPlayerPosition = false;
             } else {
                 cosmeticTick++;
+                if (hitCounterEnabled && client.crosshairPickEntity instanceof net.minecraft.world.entity.LivingEntity hitTarget
+                        && hitTarget.isAlive()) {
+                    int targetId = hitTarget.getId();
+                    int hurtTime = hitTarget.hurtTime;
+                    if (targetId != lastTrackedTargetId) {
+                        lastTrackedTargetId = targetId;
+                        lastTrackedHurtTime = hurtTime;
+                    } else {
+                        if (hurtTime > lastTrackedHurtTime) {
+                            long now = System.currentTimeMillis();
+                            comboCount = now - lastHitAt <= 1800L ? comboCount + 1 : 1;
+                            hitCount++;
+                            lastHitAt = now;
+                        }
+                        lastTrackedHurtTime = hurtTime;
+                    }
+                } else {
+                    lastTrackedTargetId = -1;
+                    lastTrackedHurtTime = 0;
+                }
                 int currentTotems = client.player.getInventory().countItem(Items.TOTEM_OF_UNDYING);
                 if (lastTotemCount >= 0 && totemEffectEnabled && currentTotems < lastTotemCount) spawnTotemEffect(client);
                 lastTotemCount = currentTotems;
@@ -316,6 +342,7 @@ public final class FrozenVisuals implements ClientModInitializer {
             case "totem_effect" -> totemEffectEnabled;
             case "cooldown_visualizer" -> cooldownVisualizerEnabled;
             case "hit_color" -> hitColorEnabled;
+            case "hit_counter" -> hitCounterEnabled;
             case "arraylist" -> arrayListEnabled;
             default -> false;
         };
@@ -344,6 +371,7 @@ public final class FrozenVisuals implements ClientModInitializer {
             case "totem_effect" -> totemEffectEnabled = value;
             case "cooldown_visualizer" -> cooldownVisualizerEnabled = value;
             case "hit_color" -> hitColorEnabled = value;
+            case "hit_counter" -> { hitCounterEnabled = value; if (!value) { hitCount = 0; comboCount = 0; } }
             case "arraylist" -> arrayListEnabled = value;
             default -> { return; }
         }
@@ -487,6 +515,7 @@ public final class FrozenVisuals implements ClientModInitializer {
             totemEffectEnabled = Boolean.parseBoolean(properties.getProperty("totem_effect", "true"));
             cooldownVisualizerEnabled = Boolean.parseBoolean(properties.getProperty("cooldown_visualizer", "true"));
             hitColorEnabled = Boolean.parseBoolean(properties.getProperty("hit_color", "true"));
+            hitCounterEnabled = Boolean.parseBoolean(properties.getProperty("hit_counter", "true"));
             arrayListEnabled = Boolean.parseBoolean(properties.getProperty("arraylist", "true"));
             applyThemeWithoutSaving(properties.getProperty("theme", "ice"));
             hudScaleLevel = Math.max(0, Math.min(2, Integer.parseInt(properties.getProperty("hud_scale", "1"))));
@@ -544,6 +573,7 @@ public final class FrozenVisuals implements ClientModInitializer {
         properties.setProperty("totem_effect", Boolean.toString(totemEffectEnabled));
         properties.setProperty("cooldown_visualizer", Boolean.toString(cooldownVisualizerEnabled));
         properties.setProperty("hit_color", Boolean.toString(hitColorEnabled));
+        properties.setProperty("hit_counter", Boolean.toString(hitCounterEnabled));
         properties.setProperty("arraylist", Boolean.toString(arrayListEnabled));
         properties.setProperty("theme", activeTheme);
         properties.setProperty("hud_scale", Integer.toString(hudScaleLevel));
@@ -813,6 +843,13 @@ public final class FrozenVisuals implements ClientModInitializer {
         graphics.drawString(client.font, healthText, x + 157 - textWidth, y + 21, 0xFFBCEEFF, false);
         graphics.fill(x + 9, y + 34, x + 157, y + 38, 0xFF243C50);
         if (barWidth > 0) graphics.fill(x + 9, y + 34, x + 9 + barWidth, y + 38, healthColor);
+        if (hitCounterEnabled) {
+            long elapsed = System.currentTimeMillis() - lastHitAt;
+            if (elapsed > 1800L) comboCount = 0;
+            String hits = "HITS " + hitCount + "   COMBO x" + comboCount;
+            int hitsWidth = client.font.width(hits);
+            graphics.drawString(client.font, hits, x + (166 - hitsWidth) / 2, y + 46, 0xFF8BE5FF, true);
+        }
     }
 
     private static void drawKey(GuiGraphics graphics, Minecraft client, String key, int x, int y, boolean pressed) {
