@@ -434,8 +434,8 @@ public final class FrozenVisuals implements ClientModInitializer {
             previousSimulationDistance = client.options.simulationDistance().get();
             client.options.cloudStatus().set(CloudStatus.OFF);
             client.options.entityShadows().set(false);
-            client.options.renderDistance().set(Math.min(previousRenderDistance, 6));
-            client.options.simulationDistance().set(Math.min(previousSimulationDistance, 4));
+            client.options.renderDistance().set(Math.min(previousRenderDistance, 4));
+            client.options.simulationDistance().set(Math.min(previousSimulationDistance, 2));
         } else {
             if (previousClouds != null) client.options.cloudStatus().set(previousClouds);
             client.options.entityShadows().set(previousEntityShadows);
