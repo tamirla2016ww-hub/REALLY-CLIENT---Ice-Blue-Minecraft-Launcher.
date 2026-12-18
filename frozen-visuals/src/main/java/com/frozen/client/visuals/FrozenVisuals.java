@@ -54,6 +54,8 @@ public final class FrozenVisuals implements ClientModInitializer {
     private static boolean wasPlayerOnGround = true;
     private static boolean jumpCircleEnabled = true;
     private static boolean totemEffectEnabled = true;
+    private static boolean cooldownVisualizerEnabled = true;
+    private static boolean hitColorEnabled = true;
     private static int lastTotemCount = -1;
     private static boolean fpsBoostEnabled;
     private static boolean fpsBoostNeedsApply;
@@ -312,6 +314,8 @@ public final class FrozenVisuals implements ClientModInitializer {
             case "spray" -> sprayEnabled;
             case "jump_circle" -> jumpCircleEnabled;
             case "totem_effect" -> totemEffectEnabled;
+            case "cooldown_visualizer" -> cooldownVisualizerEnabled;
+            case "hit_color" -> hitColorEnabled;
             case "arraylist" -> arrayListEnabled;
             default -> false;
         };
@@ -338,6 +342,8 @@ public final class FrozenVisuals implements ClientModInitializer {
             case "spray" -> sprayEnabled = value;
             case "jump_circle" -> jumpCircleEnabled = value;
             case "totem_effect" -> totemEffectEnabled = value;
+            case "cooldown_visualizer" -> cooldownVisualizerEnabled = value;
+            case "hit_color" -> hitColorEnabled = value;
             case "arraylist" -> arrayListEnabled = value;
             default -> { return; }
         }
@@ -479,6 +485,8 @@ public final class FrozenVisuals implements ClientModInitializer {
             sprayEnabled = Boolean.parseBoolean(properties.getProperty("spray", "true"));
             jumpCircleEnabled = Boolean.parseBoolean(properties.getProperty("jump_circle", "true"));
             totemEffectEnabled = Boolean.parseBoolean(properties.getProperty("totem_effect", "true"));
+            cooldownVisualizerEnabled = Boolean.parseBoolean(properties.getProperty("cooldown_visualizer", "true"));
+            hitColorEnabled = Boolean.parseBoolean(properties.getProperty("hit_color", "true"));
             arrayListEnabled = Boolean.parseBoolean(properties.getProperty("arraylist", "true"));
             applyThemeWithoutSaving(properties.getProperty("theme", "ice"));
             hudScaleLevel = Math.max(0, Math.min(2, Integer.parseInt(properties.getProperty("hud_scale", "1"))));
@@ -534,6 +542,8 @@ public final class FrozenVisuals implements ClientModInitializer {
         properties.setProperty("spray", Boolean.toString(sprayEnabled));
         properties.setProperty("jump_circle", Boolean.toString(jumpCircleEnabled));
         properties.setProperty("totem_effect", Boolean.toString(totemEffectEnabled));
+        properties.setProperty("cooldown_visualizer", Boolean.toString(cooldownVisualizerEnabled));
+        properties.setProperty("hit_color", Boolean.toString(hitColorEnabled));
         properties.setProperty("arraylist", Boolean.toString(arrayListEnabled));
         properties.setProperty("theme", activeTheme);
         properties.setProperty("hud_scale", Integer.toString(hudScaleLevel));
@@ -732,6 +742,16 @@ public final class FrozenVisuals implements ClientModInitializer {
                     info == null ? "--" : info.getLatency() + " ms", 0xFF9BE8FF);
             cursorY += rowHeight;
         }
+        if (cooldownVisualizerEnabled) {
+            float cooldown = client.player.getAttackStrengthScale(0.0F);
+            int barX = x + 8;
+            int barY = cursorY;
+            int barWidth = panelWidth - 16;
+            graphics.drawString(client.font, "COOLDOWN", barX + 2, barY + 2, 0xFFBCEEFF, false);
+            graphics.fill(barX, barY + 13, barX + barWidth, barY + 17, 0xFF243C50);
+            graphics.fill(barX, barY + 13, barX + Math.round(barWidth * cooldown), barY + 17, 0xFF79DFFF);
+            cursorY += rowHeight;
+        }
         if (effectsEnabled) {
             drawHudRow(graphics, client, x, cursorY, panelWidth, "EFFECTS",
                     Integer.toString(client.player.getActiveEffects().size()), 0xFFC5F4D1);
@@ -779,7 +799,7 @@ public final class FrozenVisuals implements ClientModInitializer {
         int screenWidth = client.getWindow().getGuiScaledWidth();
         int x = (screenWidth - 166) / 2;
         int y = 42;
-        int healthColor = 0xFF65D8FF;
+        int healthColor = hitColorEnabled && target.hurtTime > 0 ? 0xFFFF626F : 0xFF65D8FF;
         float maxHealth = Math.max(1.0F, target.getMaxHealth());
         float health = Math.max(0.0F, Math.min(maxHealth, target.getHealth()));
         int barWidth = Math.round(146.0F * health / maxHealth);
