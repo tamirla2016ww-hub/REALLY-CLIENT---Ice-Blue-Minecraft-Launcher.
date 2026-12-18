@@ -28,6 +28,7 @@ public final class FrozenVisualsScreen extends Screen {
             {"jump_circle", "Круг при прыжке", "visuals"},
             {"totem_effect", "Эффект тотема", "visuals"},
             {"hit_color", "Hit Color", "visuals"},
+            {"hit_counter", "Hit Counter / Combo", "visuals"},
             {"cooldown_visualizer", "Cooldown Visualizer", "visuals"},
             {"keystrokes", "screen.frozen_visuals.keystrokes", "hud"},
             {"target_hud", "Target HUD", "hud"},
