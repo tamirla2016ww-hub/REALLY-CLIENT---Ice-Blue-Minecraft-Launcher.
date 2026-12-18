@@ -26,6 +26,7 @@ public final class FrozenVisualsScreen extends Screen {
             {"sword_trail", "screen.frozen_visuals.sword_trail", "visuals"},
             {"spray", "screen.frozen_visuals.spray", "visuals"},
             {"jump_circle", "Круг при прыжке", "visuals"},
+            {"totem_effect", "Эффект тотема", "visuals"},
             {"keystrokes", "screen.frozen_visuals.keystrokes", "hud"},
             {"target_hud", "Target HUD", "hud"},
             {"cps", "screen.frozen_visuals.cps", "hud"},
