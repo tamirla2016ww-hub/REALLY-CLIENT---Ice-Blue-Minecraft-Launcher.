@@ -706,25 +706,29 @@ public final class FrozenVisuals implements ClientModInitializer {
         int panelWidth = Math.min(174, Math.max(150, screenWidth - x - 8));
         int rowHeight = 15;
         int rows = (cpsEnabled ? 1 : 0) + (vitalsEnabled ? 1 : 0)
-                + (coordinatesEnabled ? 1 : 0) + (directionEnabled ? 1 : 0)
-                + (hungerEnabled ? 1 : 0) + (saturationEnabled ? 1 : 0)
-                + (pingEnabled ? 1 : 0) + (effectsEnabled ? 1 : 0);
-        int panelHeight = 28 + (keystrokesEnabled ? 39 : 0) + rows * rowHeight + (rows > 0 ? 7 : 0);
+                + (armorHudEnabled ? 1 : 0) + (coordinatesEnabled ? 1 : 0)
+                + (directionEnabled ? 1 : 0) + (hungerEnabled ? 1 : 0)
+                + (saturationEnabled ? 1 : 0) + (pingEnabled ? 1 : 0)
+                + (effectsEnabled ? 1 : 0) + (cooldownVisualizerEnabled ? 1 : 0);
+        int panelHeight = 30 + (keystrokesEnabled ? 39 : 0) + rows * rowHeight + (rows > 0 ? 7 : 0);
 
         // Frosted-glass card with a crisp ice edge and a compact title bar.
-        graphics.fill(x - 1, y - 1, x + panelWidth + 1, y + panelHeight + 1, 0xCC63DFFF);
-        graphics.fill(x, y, x + panelWidth, y + panelHeight, 0xD9081728);
+        graphics.fill(x - 1, y - 1, x + panelWidth + 1, y + panelHeight + 1, 0xDD63DFFF);
+        graphics.fill(x, y, x + panelWidth, y + panelHeight, 0xE8071425);
         graphics.fill(x, y, x + panelWidth, y + 3, 0xFF79DFFF);
         graphics.fill(x, y + 3, x + 2, y + panelHeight, 0xFF277EA8);
         graphics.fill(x + 7, y + 8, x + 9, y + 20, 0xFF79DFFF);
-        graphics.drawString(client.font, "FROZEN", x + 14, y + 8, 0xFFEAF9FF, true);
+        graphics.fill(x + 12, y + 7, x + 70, y + 21, 0x663D83A5);
+        graphics.drawString(client.font, "FROZEN", x + 16, y + 8, 0xFFEAF9FF, true);
         String fpsText = client.getFps() + " FPS";
         int fpsWidth = client.font.width(fpsText);
         graphics.fill(x + panelWidth - fpsWidth - 15, y + 6, x + panelWidth - 6, y + 21, 0xAA15506B);
         graphics.drawString(client.font, fpsText, x + panelWidth - fpsWidth - 10, y + 9, 0xFF8BE5FF, true);
         graphics.fill(x + 7, y + 25, x + panelWidth - 7, y + 26, 0x663D83A5);
+        graphics.drawString(client.font, "PVP  •  1.21.11", x + 9, y + 30,
+                0xFF75CFF4, false);
 
-        int cursorY = y + 31;
+        int cursorY = y + 43;
         if (keystrokesEnabled) {
             int center = x + panelWidth / 2;
             drawKey(graphics, client, "W", center - 10, cursorY, client.options.keyUp.isDown());
@@ -841,21 +845,24 @@ public final class FrozenVisuals implements ClientModInitializer {
         float health = Math.max(0.0F, Math.min(maxHealth, target.getHealth()));
         int barWidth = Math.round(146.0F * health / maxHealth);
 
-        graphics.fill(x - 1, y - 1, x + 167, y + 43, 0xFF43CFFF);
-        graphics.fill(x, y, x + 166, y + 42, 0xE609192B);
+        graphics.fill(x - 1, y - 1, x + 167, y + 49, 0xDD43CFFF);
+        graphics.fill(x, y, x + 166, y + 48, 0xEA071426);
         graphics.fill(x, y, x + 166, y + 3, 0xFF83E6FF);
-        graphics.drawString(client.font, target.getDisplayName(), x + 9, y + 7, 0xFFEAF9FF, true);
+        graphics.fill(x + 5, y + 6, x + 7, y + 20, 0xFF79DFFF);
+        graphics.drawString(client.font, "TARGET", x + 11, y + 6, 0xFF75CFF4, false);
+        graphics.drawString(client.font, target.getDisplayName(), x + 11, y + 17, 0xFFEAF9FF, true);
         String healthText = String.format(java.util.Locale.ROOT, "%.1f / %.1f HP", health, maxHealth);
         int textWidth = client.font.width(healthText);
-        graphics.drawString(client.font, healthText, x + 157 - textWidth, y + 21, 0xFFBCEEFF, false);
-        graphics.fill(x + 9, y + 34, x + 157, y + 38, 0xFF243C50);
-        if (barWidth > 0) graphics.fill(x + 9, y + 34, x + 9 + barWidth, y + 38, healthColor);
+        graphics.drawString(client.font, healthText, x + 157 - textWidth, y + 8, 0xFFBCEEFF, false);
+        graphics.fill(x + 9, y + 34, x + 157, y + 39, 0xFF243C50);
+        if (barWidth > 0) graphics.fill(x + 9, y + 34, x + 9 + barWidth, y + 39, healthColor);
+        graphics.fill(x + 9, y + 41, x + 157, y + 42, 0x553D83A5);
         if (hitCounterEnabled) {
             long elapsed = System.currentTimeMillis() - lastHitAt;
             if (elapsed > 1800L) comboCount = 0;
             String hits = "HITS " + hitCount + "   COMBO x" + comboCount + "   BEST x" + maxComboCount;
             int hitsWidth = client.font.width(hits);
-            graphics.drawString(client.font, hits, x + (166 - hitsWidth) / 2, y + 46, 0xFF8BE5FF, true);
+            graphics.drawString(client.font, hits, x + (166 - hitsWidth) / 2, y + 43, 0xFF8BE5FF, true);
         }
     }
 
