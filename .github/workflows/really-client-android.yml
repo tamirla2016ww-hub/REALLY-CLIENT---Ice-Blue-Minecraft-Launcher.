@@ -81,6 +81,8 @@ jobs:
         run: python3 android/scripts/apply-really-branding.py
       - name: Remove upstream visible branding
         run: python3 android/scripts/remove-upstream-visible-branding.py
+      - name: Remove lobby ads and shop; improve library scrolling
+        run: python3 android/scripts/apply-frozen-cleanup.py
       - name: Build Android APK
         timeout-minutes: 35
         working-directory: millida-source
