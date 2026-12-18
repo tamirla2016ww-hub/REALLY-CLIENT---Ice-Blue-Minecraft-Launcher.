@@ -16,6 +16,15 @@ def patch(rel, old, new, label, required=True):
     print(f"Applied: {label}")
 
 home = "app/src/main/kotlin/net/millida/launcher/ui/HomeScreen.kt"
+home_path = root / home
+home_text = home_path.read_text(encoding="utf-8")
+if "import androidx.compose.foundation.layout.fillMaxSize" not in home_text:
+    home_text = home_text.replace(
+        "import androidx.compose.foundation.layout.fillMaxWidth\n",
+        "import androidx.compose.foundation.layout.fillMaxWidth\nimport androidx.compose.foundation.layout.fillMaxSize\n",
+        1,
+    )
+    home_path.write_text(home_text, encoding="utf-8")
 # The landscape library should show the user's builds only, not promoted servers,
 # rotating event cards, paid packs or advertising shelves.
 patch(home,
